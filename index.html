@@ -1,0 +1,2514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>来捧场 · PopIn</title>
+<style>
+  :root{
+    --ink:#1d1d1f;
+    --ink-soft:#424245;
+    --navy:#0f243a;
+    --navy2:#091726;
+    --accent:#1a3a5c;
+    --gold:#9e7738;
+    --gold-soft:#c7a05d;
+    --paper:#f5f5f7;
+    --card:#ffffff;
+    --glass:rgba(255,255,255,.82);
+    --soft:#f5f6f8;
+    --track:rgba(118,118,128,.12);
+    --line:rgba(15,23,42,.08);
+    --line-strong:rgba(15,23,42,.15);
+    --muted:#6e6e73;
+    --faint:#86868b;
+    --danger:#d93829;
+    --ok-bg:#eef8f2;
+    --ok-ink:#1c6b3a;
+    --ok-line:rgba(28,107,58,.22);
+    --shadow-xs:0 1px 2px rgba(15,23,42,.04);
+    --shadow-sm:0 2px 10px rgba(15,23,42,.045),0 1px 2px rgba(15,23,42,.03);
+    --shadow-md:0 8px 28px -4px rgba(15,23,42,.075),0 2px 6px rgba(15,23,42,.03);
+    --shadow-lg:0 18px 46px -8px rgba(15,23,42,.14),0 4px 12px rgba(15,23,42,.05);
+    --ease:cubic-bezier(.22,1,.36,1);
+    --ease-spring:cubic-bezier(.25,1.15,.35,1);
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:11px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--paper);
+    background-image:radial-gradient(ellipse 90% 340px at 50% 0%,rgba(199,160,93,.08),transparent 72%);
+    color:var(--ink);
+    font-size:15px;
+    line-height:1.58;
+    letter-spacing:-.006em;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-x:hidden;
+  }
+
+  /* 关键帧动效（克制、干脆、仅变换 GPU 属性） */
+  @keyframes viewIn{
+    from{opacity:0;transform:translate3d(0,10px,0) scale(.993)}
+    to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  }
+  @keyframes panelIn{
+    from{opacity:0;transform:translate3d(0,7px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+  @keyframes rowIn{
+    from{opacity:0;transform:translate3d(0,8px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+  @keyframes numPop{
+    0%{transform:scale(1)}
+    45%{transform:scale(1.18)}
+    100%{transform:scale(1)}
+  }
+  .view-anim{animation:viewIn .26s var(--ease) both}
+  .panel-anim{animation:panelIn .22s var(--ease) both}
+  .num-pop{animation:numPop .22s var(--ease-spring)}
+
+  /* Apple 级建筑质感页头 */
+  header{
+    background:
+      radial-gradient(ellipse 80% 130% at 50% -25%,rgba(199,160,93,.22) 0%,transparent 65%),
+      linear-gradient(165deg,#132b46 0%,#0b1a2c 55%,#07111e 100%);
+    color:#f5f5f7;
+    padding:calc(18px + env(safe-area-inset-top, 0px)) 16px 18px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.07) 0%,transparent 48%);
+  }
+  header::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+    background:linear-gradient(90deg,transparent 8%,rgba(199,160,93,.55) 50%,transparent 92%);
+  }
+  .header-inner{
+    max-width:496px;margin:0 auto;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    position:relative;z-index:1;
+  }
+  .header-brand{min-width:0;text-align:left}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;letter-spacing:.16em;
+    color:rgba(229,200,145,.95);font-weight:600;
+    padding:3px 10px;border-radius:999px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .brand-logo{
+    display:inline-flex;align-items:baseline;gap:8px;margin:7px 0 3px;
+    position:relative;
+  }
+  header h1.wordmark{
+    font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",Georgia,serif;
+    font-size:28px;font-weight:900;line-height:1.1;letter-spacing:.08em;
+    margin:0;position:relative;display:inline-flex;align-items:baseline;gap:1px;
+    background:linear-gradient(180deg,#ffffff 0%,#f7f0e2 52%,#d6b370 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 10px rgba(0,0,0,.34));
+  }
+  header h1.wordmark .wm-sm{font-size:23px;font-weight:700;opacity:.92}
+  header h1.wordmark::after{
+    content:"";position:absolute;left:1px;right:4px;bottom:-3px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,rgba(229,200,145,.88) 0%,rgba(229,200,145,.18) 72%,transparent 100%);
+  }
+  .brand-en{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+    font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+    color:rgba(229,200,145,.92);padding:2px 6px;border-radius:5px;
+    border:1px solid rgba(229,200,145,.36);background:rgba(229,200,145,.08);
+    transform:translateY(-2px);
+  }
+  header p{
+    font-size:12px;color:rgba(245,245,247,.7);letter-spacing:.03em;font-weight:400;margin-top:4px;
+  }
+  .hdr-pub-btn{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+    min-height:40px;
+    background:linear-gradient(180deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.09) 100%);
+    color:#ffffff;border:1px solid rgba(229,200,145,.52);
+    border-radius:999px;padding:0 15px;font-size:13.5px;font-weight:600;
+    letter-spacing:.02em;white-space:nowrap;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 6px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.22);
+    transition:transform .16s var(--ease),background-color .18s var(--ease),border-color .18s var(--ease),box-shadow .2s var(--ease);
+  }
+  .hdr-pub-btn:active{transform:scale(.95);background:rgba(255,255,255,.22)}
+  .hdr-pub-btn.hidden{display:none}
+  main{max-width:520px;margin:0 auto;padding:14px 12px calc(72px + env(safe-area-inset-bottom, 0px))}
+
+  /* 顶部两步引导卡与已就绪快捷条 */
+  .setup-card{
+    background:linear-gradient(180deg,rgba(255,252,245,.96) 0%,#ffffff 100%);
+    border:1px solid rgba(199,160,93,.38);border-radius:var(--radius-lg);
+    padding:18px 18px 17px;margin-bottom:16px;
+    box-shadow:0 10px 30px -6px rgba(158,119,56,.12),0 1px 2px rgba(15,23,42,.04);
+  }
+  .step-pills{display:flex;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .step-pill{
+    font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:999px;
+    background:rgba(15,23,42,.05);color:var(--muted);
+    transition:background-color .2s var(--ease),color .2s var(--ease);
+  }
+  .step-pill.active{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(15,36,58,.2)}
+  .step-pill.done{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-line)}
+  .step-arrow{font-size:12px;color:var(--gold-soft)}
+  .setup-title{font-size:18px;font-weight:700;color:var(--ink);line-height:1.35;letter-spacing:-.015em}
+  .setup-desc{font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.58}
+  .setup-preview{
+    margin-top:10px;font-size:13px;color:var(--navy);
+    background:var(--soft);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:9px 12px;
+  }
+  .setup-actions{display:flex;gap:8px;margin-top:14px}
+  .setup-actions .btn{margin-top:0;padding:12px 16px;font-size:14.5px;letter-spacing:.02em;text-indent:0}
+  .setup-actions .btn-line{width:auto;flex:0 0 auto;padding:11px 15px;font-size:13.5px}
+
+  .list-step-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin:6px 2px 12px;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.015em;
+  }
+  .pub-btn{
+    flex:0 0 auto;background:var(--navy);color:#fff;
+    border-radius:999px;padding:8px 15px;font-size:13px;font-weight:600;
+    letter-spacing:.01em;
+    box-shadow:0 4px 14px rgba(15,36,58,.22),inset 0 1px 0 rgba(255,255,255,.16);
+    transition:transform .16s var(--ease),box-shadow .2s var(--ease),background-color .18s var(--ease);
+  }
+  .pub-btn:active{transform:scale(.95)}
+
+  /* Apple 滑动胶囊月份切换栏 */
+  .month-tabs{
+    position:relative;display:inline-flex;align-items:center;gap:2px;
+    max-width:100%;overflow-x:auto;padding:4px;margin-bottom:13px;
+    background:var(--track);border-radius:999px;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+    box-shadow:inset 0 1px 2px rgba(15,23,42,.06);
+  }
+  .month-tabs::-webkit-scrollbar{display:none}
+  .month-tabs .seg-thumb{
+    position:absolute;top:4px;left:0;height:calc(100% - 8px);
+    background:var(--navy);border-radius:999px;
+    box-shadow:0 3px 10px rgba(15,36,58,.24),inset 0 1px 0 rgba(255,255,255,.14);
+    transition:transform .26s var(--ease),width .26s var(--ease),opacity .18s var(--ease);
+    pointer-events:none;z-index:0;opacity:0;
+  }
+  .month-tab{
+    position:relative;z-index:1;flex:0 0 auto;
+    background:transparent;color:var(--ink-soft);border:none;
+    border-radius:999px;padding:6px 14px;font-size:13px;font-weight:500;
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+    transition:color .2s var(--ease),transform .14s var(--ease);
+  }
+  .month-tab:active{transform:scale(.96)}
+  .month-tab.on{color:#fff;font-weight:600}
+
+  /* 活动排期日历卡片 */
+  .cal-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);
+    padding:15px 14px 14px;margin-bottom:14px;box-shadow:var(--shadow-sm);
+  }
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .cal-title{font-size:15.5px;font-weight:700;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .cal-toggle{
+    background:var(--soft);color:var(--ink-soft);border:1px solid var(--line);
+    border-radius:999px;padding:4px 11px;font-size:12px;font-weight:500;
+    transition:background-color .16s var(--ease),transform .14s var(--ease);
+  }
+  .cal-toggle:active{transform:scale(.95)}
+  .cal-body-wrap{
+    display:grid;grid-template-rows:1fr;
+    transition:grid-template-rows .26s var(--ease),opacity .22s var(--ease);
+    opacity:1;
+  }
+  .cal-body-wrap.folded{grid-template-rows:0fr;opacity:0}
+  .cal-body-inner{overflow:hidden}
+  .cal-legend{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-bottom:9px;flex-wrap:wrap}
+  .cal-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .cal-week{
+    display:grid;grid-template-columns:repeat(7,1fr);text-align:center;
+    font-size:11px;color:var(--faint);margin-bottom:6px;font-weight:600;
+  }
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal-cell{
+    min-height:50px;border-radius:11px;padding:5px 2px 4px;text-align:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    position:relative;background:transparent;color:#b4b4bb;font-size:12.5px;
+    font-variant-numeric:tabular-nums;border:1px solid transparent;
+    transition:transform .16s var(--ease),background-color .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease);
+  }
+  .cal-cell.empty{pointer-events:none}
+  .cal-cell.has{
+    background:linear-gradient(180deg,#fdfaf3 0%,#faf4e6 100%);
+    border-color:rgba(199,160,93,.35);color:var(--navy);cursor:pointer;
+  }
+  .cal-cell.multi{
+    background:linear-gradient(180deg,#fff5f4 0%,#fdebe9 100%);
+    border-color:rgba(217,56,41,.28);color:#9f2419;cursor:pointer;
+  }
+  .cal-cell.has:active,.cal-cell.multi:active{transform:scale(.92)}
+  .cal-cell.sel{
+    border:1.5px solid var(--navy);background:#eef4fa;
+    box-shadow:0 4px 12px rgba(15,36,58,.15);transform:scale(1.02);
+  }
+  .cal-num{font-weight:600;line-height:1.2}
+  .cal-tag{
+    margin-top:3px;font-size:10px;line-height:1.2;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    padding:1px 4px;border-radius:5px;
+    background:rgba(15,36,58,.08);color:var(--navy);font-weight:600;
+  }
+  .cal-cell.multi .cal-tag{background:var(--danger);color:#fff}
+  .cal-dot{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%}
+  .cal-dot.ok{background:#1c6b3a;box-shadow:0 0 0 2px rgba(28,107,58,.16)}
+  .cal-dot.todo{background:#c7a05d;box-shadow:0 0 0 2px rgba(199,160,93,.2)}
+
+  .day-filter-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    background:rgba(15,36,58,.06);border:1px solid rgba(15,36,58,.12);
+    border-radius:var(--radius-sm);padding:8px 13px;margin-bottom:12px;
+    font-size:13px;color:var(--navy);
+    animation:panelIn .2s var(--ease) both;
+  }
+  .day-filter-bar button{
+    background:#fff;color:var(--navy);border:1px solid var(--line-strong);
+    border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;
+    box-shadow:var(--shadow-xs);
+    transition:transform .14s var(--ease),background-color .15s var(--ease);
+  }
+  .day-filter-bar button:active{transform:scale(.95)}
+
+  /* 首页精简排期行 */
+  .evt-row{
+    display:flex;align-items:center;gap:13px;width:100%;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px 14px;margin-bottom:10px;box-shadow:var(--shadow-sm);
+    transition:transform .18s var(--ease),box-shadow .22s var(--ease),border-color .18s var(--ease),background-color .16s var(--ease);
+    animation:rowIn .26s var(--ease) both;
+    animation-delay:calc(var(--i,0) * 32ms);
+  }
+  .evt-row:active{transform:scale(.982);background:#fbfbfc}
+  .evt-row-date{
+    flex:0 0 60px;text-align:center;
+    background:linear-gradient(180deg,#f8f9fb 0%,#f1f3f6 100%);
+    border:1px solid var(--line);border-radius:12px;padding:7px 4px;
+    font-variant-numeric:tabular-nums;
+  }
+  .evt-row-date .md{font-size:16.5px;font-weight:700;color:var(--navy);line-height:1.15;letter-spacing:-.02em}
+  .evt-row-date .wt{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.2}
+  .evt-row-body{flex:1;min-width:0}
+  .evt-row-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .evt-row-host{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:.01em}
+  .conflict-pill{
+    font-size:10.5px;padding:1px 7px;border-radius:999px;
+    background:#fff1f0;color:var(--danger);border:1px solid rgba(217,56,41,.22);font-weight:600;
+  }
+  .evt-row-title{
+    font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.015em;
+    margin:2px 0 3px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .evt-row-meta{
+    font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .evt-row-right{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .evt-row-go{
+    font-size:12px;color:var(--muted);font-weight:600;
+    transition:transform .18s var(--ease),color .18s var(--ease);
+  }
+
+  /* 本会就绪条：左选商协会 + 右核对商会信息 */
+  .my-bar{
+    display:block;
+    background:#ffffff;
+    border:1px solid var(--line);border-radius:16px;
+    padding:13px 15px 12px;margin-bottom:16px;
+    box-shadow:var(--shadow-sm);
+  }
+  .my-bar.pending{
+    background:linear-gradient(180deg,rgba(255,250,238,.95) 0%,#ffffff 100%);
+    border-color:rgba(199,160,93,.55);
+    box-shadow:0 8px 24px -6px rgba(158,119,56,.16),0 1px 2px rgba(15,23,42,.04);
+  }
+  .my-bar.confirmed{
+    background:linear-gradient(180deg,rgba(238,248,242,.72) 0%,#ffffff 100%);
+    border-color:var(--ok-line);
+    box-shadow:0 4px 16px rgba(28,107,58,.06);
+  }
+  .my-step-hint{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:600;color:#9a7128;
+  }
+  .my-ok-hint{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:12px;font-weight:600;color:var(--ok-ink);
+  }
+  .step-dot{
+    width:7px;height:7px;border-radius:50%;background:var(--gold);
+    box-shadow:0 0 0 3px rgba(199,160,93,.22);
+    animation:stepPulse 2.2s ease-in-out infinite;
+  }
+  @keyframes stepPulse{
+    0%,100%{box-shadow:0 0 0 2px rgba(199,160,93,.18)}
+    50%{box-shadow:0 0 0 5px rgba(199,160,93,.34)}
+  }
+  .my-select{
+    width:100%;height:44px;margin-top:8px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:0 8px 0 12px;background:#ffffff;
+    border:1px solid rgba(15,23,42,.16);border-radius:11px;
+    font-size:15px;font-weight:600;color:var(--ink);text-align:left;
+    box-shadow:inset 0 1px 2px rgba(15,23,42,.03);
+    transition:border-color .16s var(--ease),background-color .16s var(--ease),transform .14s var(--ease);
+  }
+  .my-select:active{transform:scale(.99);background:var(--soft)}
+  .my-select .ms-main{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+  .my-select .ms-ico{width:16px;height:16px;flex:0 0 auto;color:var(--navy);opacity:.72}
+  .my-select .ms-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .my-select .ms-txt.ph{color:var(--muted);font-weight:500}
+  .my-select .ms-pill{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
+    padding:5px 9px;border-radius:7px;
+    background:rgba(15,36,58,.07);color:var(--navy);
+    font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;
+    transition:background-color .16s var(--ease);
+  }
+  .my-select .ms-pill svg{width:11px;height:11px;flex:0 0 auto}
+  .my-foot-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;
+  }
+  .my-bar .my-sub{flex:1;min-width:0;font-size:12.5px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .my-bar .my-btn{
+    flex:0 0 auto;min-height:36px;background:#fff;color:var(--ink);
+    border:1px solid var(--line-strong);border-radius:999px;
+    padding:0 14px;font-size:13px;font-weight:600;white-space:nowrap;
+    box-shadow:var(--shadow-xs);
+    transition:transform .14s var(--ease),background-color .16s var(--ease),box-shadow .16s var(--ease);
+  }
+  .my-bar .my-btn:active{transform:scale(.95);background:var(--soft)}
+  .my-bar .my-btn.primary{
+    background:linear-gradient(180deg,#1a3b5c 0%,#0f243a 100%);color:#fff;border-color:transparent;
+    box-shadow:0 4px 12px -3px rgba(15,36,58,.32);
+  }
+  .my-bar .my-btn.primary:active{filter:brightness(.92)}
+  .inline-link-btn{background:none;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px;padding:0 2px;font-size:inherit}
+
+  .profile-check{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:13px;color:var(--ink-soft)}
+  .profile-check label{display:inline-flex;align-items:center;gap:7px;margin:0;cursor:pointer;font-size:13px;color:var(--ink);font-weight:500}
+  .profile-check input[type=checkbox]{width:17px;height:17px;accent-color:var(--navy);padding:0;cursor:pointer}
+  .profile-rm{background:none;color:var(--danger);font-size:12.5px;font-weight:600;padding:3px 7px;border-radius:6px}
+  .profile-rm:active{background:rgba(217,56,41,.08)}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);
+    padding:20px 18px;margin-bottom:14px;box-shadow:var(--shadow-sm);
+  }
+
+  /* Apple iOS 滑动胶囊视角切换条 */
+  .role-switch{
+    position:relative;display:flex;background:var(--track);
+    border-radius:14px;padding:4px;gap:0;margin-bottom:15px;
+    box-shadow:inset 0 1px 2px rgba(15,23,42,.06);
+  }
+  .role-switch .seg-thumb{
+    position:absolute;top:4px;left:0;height:calc(100% - 8px);
+    background:#ffffff;border-radius:10px;
+    box-shadow:0 3px 10px rgba(15,23,42,.09),0 1px 2px rgba(15,23,42,.06);
+    transition:transform .26s var(--ease),width .26s var(--ease),opacity .18s var(--ease);
+    pointer-events:none;z-index:0;opacity:0;
+  }
+  .role-switch button{
+    position:relative;z-index:1;flex:1;background:transparent;color:var(--muted);
+    padding:10px 8px;border-radius:10px;font-size:14.5px;font-weight:600;
+    letter-spacing:.01em;
+    transition:color .2s var(--ease),transform .14s var(--ease);
+  }
+  .role-switch button:active{transform:scale(.97)}
+  .role-switch button.on{color:var(--navy)}
+
+  /* 本会已报名确认凭证卡 */
+  .confirm-card{
+    background:linear-gradient(180deg,#f3fbf6 0%,#ffffff 100%);
+    border:1px solid var(--ok-line);border-radius:var(--radius-lg);
+    padding:18px;margin-bottom:14px;
+    box-shadow:0 8px 24px rgba(28,107,58,.06);
+    animation:panelIn .24s var(--ease) both;
+  }
+  .confirm-card.maybe{background:linear-gradient(180deg,#fffbf0 0%,#ffffff 100%);border-color:rgba(199,160,93,.42)}
+  .confirm-card.no{background:linear-gradient(180deg,#fff5f4 0%,#ffffff 100%);border-color:rgba(217,56,41,.28)}
+  .confirm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .confirm-status{font-size:16px;font-weight:700;color:var(--ok-ink);letter-spacing:-.01em}
+  .confirm-card.maybe .confirm-status{color:#8c6318}
+  .confirm-card.no .confirm-status{color:var(--danger)}
+  .confirm-org{font-size:14px;color:var(--ink);font-weight:600;margin-bottom:8px}
+  .confirm-people{
+    background:var(--soft);border:1px solid var(--line);border-radius:12px;
+    padding:8px 13px;margin-top:6px;
+  }
+  .confirm-person{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;
+  }
+  .confirm-person:last-child{border-bottom:none}
+  .confirm-person .cp-name{font-weight:600;color:var(--ink)}
+  .confirm-person .cp-tel{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13.5px}
+  .confirm-note{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.55}
+  .confirm-actions{display:flex;gap:10px;margin-top:14px}
+  .confirm-actions button{flex:1}
+  .confirm-cancel-wrap{margin-top:10px;text-align:center}
+  .confirm-cancel-link{background:none;color:var(--danger);font-size:13px;font-weight:500;padding:4px 8px;text-decoration:underline;text-underline-offset:2px}
+  .org-guard-box{
+    margin-top:12px;background:#fff;border:1px solid var(--line-strong);
+    border-radius:13px;padding:13px;box-shadow:var(--shadow-xs);
+    animation:panelIn .2s var(--ease) both;
+  }
+  .org-guard-box .og-tip{font-size:13px;color:var(--ink-soft);margin-bottom:9px;line-height:1.55}
+  .org-guard-row{display:flex;gap:8px;align-items:center}
+  .org-guard-row input{flex:1;padding:9px 12px;font-size:15px}
+  .org-guard-row button{
+    flex:0 0 auto;background:var(--navy);color:#fff;border-radius:10px;
+    padding:10px 15px;font-size:14px;font-weight:600;
+    transition:transform .14s var(--ease),background-color .16s var(--ease);
+  }
+  .org-guard-row button:active{transform:scale(.96)}
+  .org-guard-row button.danger{background:var(--danger)}
+  .change-tag{
+    display:inline-block;margin-left:6px;font-size:11px;font-weight:600;
+    color:var(--danger);background:#fff1f0;border:1px solid rgba(217,56,41,.24);
+    border-radius:999px;padding:1px 7px;vertical-align:middle;
+  }
+  .hist-gray-box{
+    margin-top:9px;padding:9px 12px;background:#f4f4f6;
+    border-left:2.5px solid #d1d1d6;border-radius:0 10px 10px 0;
+    font-size:12px;color:#8e8e93;line-height:1.6;
+  }
+  .hist-gray-title{font-size:11.5px;color:#86868b;font-weight:600;margin-bottom:3px}
+  .hist-gray-item{padding:2px 0}
+  .hist-gray-item .hg-txt{text-decoration:line-through;text-decoration-color:#c7c7cc}
+
+  /* 主办方隐私验证栏 */
+  .host-auth-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--soft);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;margin-bottom:14px;flex-wrap:wrap;
+    transition:background-color .22s var(--ease),border-color .22s var(--ease);
+  }
+  .host-auth-bar.unlocked{background:var(--ok-bg);border-color:var(--ok-line)}
+  .host-auth-txt{font-size:13px;color:var(--ink-soft);line-height:1.48;flex:1;min-width:180px}
+  .host-auth-bar.unlocked .host-auth-txt{color:var(--ok-ink);font-weight:600}
+  .host-auth-btn{
+    flex:0 0 auto;background:var(--navy);color:#fff;
+    border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;
+    transition:transform .14s var(--ease),background-color .16s var(--ease);
+  }
+  .host-auth-btn:active{transform:scale(.95)}
+  .host-auth-bar.unlocked .host-auth-btn{background:#fff;color:var(--ok-ink);border:1px solid var(--ok-line)}
+  .host-unlock-box{
+    display:flex;gap:8px;margin-bottom:14px;align-items:center;
+    background:#fff;border:1px solid var(--line-strong);border-radius:13px;padding:10px 12px;
+    box-shadow:var(--shadow-xs);animation:panelIn .2s var(--ease) both;
+  }
+  .host-unlock-box input{flex:1;padding:9px 12px;font-size:15px}
+  .host-unlock-box button{
+    flex:0 0 auto;background:var(--navy);color:#fff;
+    border-radius:10px;padding:10px 15px;font-size:14px;font-weight:600;
+    transition:transform .14s var(--ease);
+  }
+  .host-unlock-box button:active{transform:scale(.96)}
+
+  /* 活动详情头部卡片 */
+  .evt-top{display:flex;gap:15px;align-items:flex-start}
+  .date-block{
+    flex:0 0 72px;text-align:center;
+    border:1px solid var(--line);border-radius:14px;padding:10px 4px 9px;
+    background:linear-gradient(180deg,#f9fafb 0%,#f1f3f6 100%);
+    font-variant-numeric:tabular-nums;
+  }
+  .date-block .m{font-size:11.5px;letter-spacing:.08em;color:var(--gold);font-weight:700}
+  .date-block .d{font-size:29px;line-height:1.15;color:var(--navy);font-weight:700;letter-spacing:-.03em}
+  .date-block .w{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .evt-body{flex:1;min-width:0}
+  .evt-head-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .evt-host{font-size:13px;color:var(--gold);font-weight:600}
+  .my-tag{font-size:11.5px;padding:2.5px 9px;border-radius:999px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .my-tag.ok{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-line)}
+  .my-tag.maybe{background:#fff8e6;color:#8c6318;border:1px solid rgba(199,160,93,.38)}
+  .my-tag.no{background:#fff1f0;color:var(--danger);border:1px solid rgba(217,56,41,.24)}
+  .my-tag.todo{background:rgba(15,23,42,.045);color:var(--muted);border:1px solid var(--line)}
+  .evt-title{
+    font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.02em;
+    margin:4px 0 8px;line-height:1.32;
+  }
+  .evt-meta{font-size:13.5px;color:var(--muted);line-height:1.72;font-variant-numeric:tabular-nums}
+  .evt-meta b{font-weight:600;color:var(--ink)}
+
+  .stats{
+    display:flex;margin-top:16px;border-top:1px solid var(--line);padding-top:14px;
+    font-variant-numeric:tabular-nums;
+  }
+  .stats>div{flex:1;text-align:center}
+  .stats>div+div{border-left:1px solid var(--line)}
+  .stats .n{font-size:24px;font-weight:700;color:var(--navy);line-height:1.18;letter-spacing:-.03em}
+  .stats .t{font-size:12px;color:var(--muted);margin-top:3px;font-weight:500}
+
+  /* 按钮与触控系统（手机微信端零蓝框、防双击缩放） */
+  button,a,input,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  button{
+    font:inherit;cursor:pointer;border:none;
+    transition:transform .16s var(--ease),background-color .18s var(--ease),border-color .18s var(--ease),box-shadow .2s var(--ease),color .18s var(--ease),opacity .16s var(--ease);
+  }
+  .btn{
+    display:block;width:100%;
+    background:linear-gradient(180deg,#163250 0%,#0f243a 100%);
+    color:#fff;padding:14px 16px;border-radius:13px;font-size:15.5px;
+    letter-spacing:.05em;text-indent:.05em;font-weight:600;margin-top:18px;
+    box-shadow:0 6px 18px rgba(15,36,58,.2),inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  .btn:active{transform:scale(.976);box-shadow:0 2px 8px rgba(15,36,58,.18)}
+  .btn-line{
+    display:block;width:100%;background:var(--card);color:var(--ink);
+    border:1px solid var(--line-strong);padding:12px 14px;border-radius:13px;
+    font-size:14.5px;font-weight:600;letter-spacing:.02em;
+    box-shadow:var(--shadow-xs);
+  }
+  .btn-line:active{transform:scale(.976);background:var(--soft)}
+  .btn-sm{
+    display:inline-flex;align-items:center;gap:4px;
+    background:var(--soft);color:var(--navy);border:1px solid var(--line-strong);
+    border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;margin-top:10px;
+  }
+  .btn-sm:active{transform:scale(.95)}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .back{
+    display:inline-flex;align-items:center;gap:5px;
+    background:rgba(255,255,255,.78);color:var(--navy);
+    border:1px solid var(--line);border-radius:999px;
+    font-size:13.5px;font-weight:600;padding:7px 14px;margin-bottom:14px;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:var(--shadow-xs);
+  }
+  .back:active{transform:scale(.96);background:#fff}
+  .switch-hint{text-align:center;font-size:13.5px;color:var(--muted);padding:6px 0 8px}
+  .switch-hint button{background:none;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px;padding:0 2px}
+
+  /* 章节标题 */
+  .sec-title{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+  .sec-title:first-child{margin-top:0}
+  .sec-title .no{
+    color:var(--gold);font-size:13px;font-weight:700;
+    border:1px solid rgba(199,160,93,.4);background:rgba(199,160,93,.08);
+    border-radius:50%;width:26px;height:26px;line-height:24px;text-align:center;flex:0 0 26px;
+  }
+  .sec-title h2{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  .sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  /* 表单控件 */
+  label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin:14px 0 6px}
+  label:first-child{margin-top:0}
+  .req{color:var(--danger);margin-left:3px;font-weight:700}
+  input,select{
+    width:100%;font:inherit;font-size:16px;color:var(--ink);
+    background:var(--soft);border:1px solid var(--line-strong);
+    border-radius:11px;padding:11px 13px;outline:none;
+    transition:border-color .18s var(--ease),background-color .18s var(--ease),box-shadow .18s var(--ease);
+  }
+  input:focus,select:focus{
+    border-color:var(--navy);background:#fff;
+    box-shadow:0 0 0 3.5px rgba(15,36,58,.1);
+  }
+  input::placeholder{color:var(--faint);font-size:15px}
+  select{
+    appearance:none;-webkit-appearance:none;
+    background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%230f243a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 13px center;
+    padding-right:34px;cursor:pointer;
+  }
+  select:focus{background-color:#fff}
+  select.empty{color:var(--faint);font-size:14.5px}
+
+  .picker{
+    width:100%;text-align:left;background:var(--soft);
+    border:1px solid var(--line-strong);border-radius:12px;
+    padding:12px 14px;font-size:15.5px;color:var(--ink);font-weight:600;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .picker:active{transform:scale(.988);background:#eef0f4}
+  .picker .ph{color:var(--faint);font-weight:400;font-size:15px}
+  .picker .chev{color:var(--muted);font-size:13px}
+
+  /* Apple 滑动胶囊三态分段控件 */
+  .seg{
+    position:relative;display:flex;background:var(--track);
+    border-radius:12px;padding:4px;gap:0;
+    box-shadow:inset 0 1px 2px rgba(15,23,42,.06);
+  }
+  .seg .seg-thumb{
+    position:absolute;top:4px;left:0;height:calc(100% - 8px);
+    background:#ffffff;border-radius:9px;
+    box-shadow:0 2px 8px rgba(15,23,42,.09),0 1px 2px rgba(15,23,42,.06);
+    transition:transform .25s var(--ease),width .25s var(--ease),opacity .18s var(--ease);
+    pointer-events:none;z-index:0;opacity:0;
+  }
+  .seg button{
+    position:relative;z-index:1;flex:1;background:transparent;color:var(--muted);
+    padding:9px 0;border-radius:9px;font-size:14.5px;font-weight:600;
+  }
+  .seg button:active{transform:scale(.96)}
+  .seg button.on{color:var(--navy)}
+  .seg button.on[data-v="待定"]{color:#8c6318}
+  .seg button.on[data-v="不参加"]{color:var(--danger)}
+
+  .stepper-row{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--soft);border:1px solid var(--line);border-radius:12px;
+    padding:10px 14px;margin-bottom:10px;
+  }
+  .stepper-row .st-lbl{font-size:14.5px;font-weight:600;color:var(--ink)}
+  .stepper{display:flex;align-items:center;gap:14px}
+  .stepper button{
+    width:38px;height:38px;border-radius:50%;
+    border:1px solid var(--line-strong);background:#fff;
+    color:var(--navy);font-size:19px;line-height:1;
+    box-shadow:var(--shadow-xs);
+  }
+  .stepper button:active{transform:scale(.88);background:var(--soft)}
+  .stepper .val{
+    font-size:21px;font-weight:700;color:var(--navy);
+    min-width:26px;text-align:center;font-variant-numeric:tabular-nums;
+    display:inline-block;
+  }
+  .stepper .unit{font-size:13.5px;color:var(--muted);margin-left:-8px}
+
+  .person-box{
+    background:var(--soft);border:1px solid var(--line);border-radius:14px;
+    padding:14px 14px 15px;margin-top:10px;
+    animation:panelIn .2s var(--ease) both;
+  }
+  .person-head{font-size:12.5px;color:var(--gold);font-weight:700;letter-spacing:.03em;margin-bottom:9px}
+  .person-grid{display:flex;gap:10px;align-items:flex-end}
+  .person-grid .col-name{flex:1.05}
+  .person-grid .col-role{flex:1}
+  .person-box label{margin:0 0 5px;font-size:12.5px}
+  .person-box input,.person-box select{background:#fff;padding:10px 11px}
+  .person-custom,.person-phone-wrap{margin-top:10px}
+
+  /* 名单筛选胶囊与列表 */
+  .filter-bar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .filter-bar button{
+    background:var(--soft);color:var(--ink-soft);border:1px solid var(--line);
+    border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;
+    font-variant-numeric:tabular-nums;
+  }
+  .filter-bar button:active{transform:scale(.94)}
+  .filter-bar button.on{
+    background:var(--navy);color:#fff;border-color:var(--navy);
+    box-shadow:0 3px 10px rgba(15,36,58,.2);
+  }
+
+  ol.list{list-style:none}
+  ol.list li{
+    display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);
+    align-items:flex-start;
+  }
+  ol.list li:last-child{border-bottom:none}
+  ol.list .idx{
+    color:var(--gold);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;
+    flex:0 0 24px;text-align:right;padding-top:2px;
+  }
+  ol.list .info{flex:1;min-width:0}
+  ol.list .org{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+  ol.list .who{font-size:13.5px;color:var(--ink-soft);margin-top:3px;line-height:1.55}
+  ol.list .who .tel{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  ol.list .who a.tel-link{color:var(--accent);text-decoration:none;font-weight:600}
+  ol.list .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .badge{
+    margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:600;
+    color:#855d1c;border:1px solid rgba(199,160,93,.38);border-radius:999px;
+    padding:3px 10px;background:#fdf8ec;font-variant-numeric:tabular-nums;
+  }
+  .badge.no{color:var(--danger);border-color:rgba(217,56,41,.25);background:#fff1f0}
+  .badge.maybe{color:#8c6318;border-color:rgba(199,160,93,.38);background:#fff8e6}
+
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  summary{cursor:pointer;color:var(--ink);font-size:14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  .chips{margin-top:10px;line-height:2.1}
+  .chips span{
+    display:inline-block;border:1px solid var(--line);background:var(--soft);
+    border-radius:999px;padding:2px 12px;margin:0 6px 6px 0;font-size:12.5px;color:var(--ink-soft);
+  }
+  .muted{color:var(--muted);font-size:13px}
+  .hidden{display:none!important}
+  footer{text-align:center;color:var(--faint);font-size:12px;letter-spacing:.12em;padding:10px 0 36px}
+
+  /* Apple 灵动胶囊 Toast */
+  .toast{
+    position:fixed;left:50%;bottom:32px;
+    transform:translate3d(-50%,14px,0) scale(.94);
+    background:rgba(20,24,31,.88);
+    backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
+    border:1px solid rgba(255,255,255,.12);
+    color:#fff;padding:11px 22px;border-radius:999px;
+    font-size:13.5px;font-weight:500;opacity:0;
+    transition:opacity .22s var(--ease),transform .26s var(--ease);
+    pointer-events:none;z-index:30;
+    box-shadow:0 14px 36px rgba(0,0,0,.28);max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate3d(-50%,0,0) scale(1)}
+
+  /* Apple 磨砂底部抽屉 */
+  .sheet-mask{
+    position:fixed;inset:0;background:rgba(10,18,28,.42);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    z-index:20;opacity:0;pointer-events:none;
+    transition:opacity .24s var(--ease);
+  }
+  .sheet-mask.show{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:21;
+    background:rgba(255,255,255,.95);
+    backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
+    border-radius:24px 24px 0 0;max-height:82vh;max-height:82dvh;display:flex;flex-direction:column;
+    transform:translate3d(0,104%,0);
+    transition:transform .32s var(--ease);
+    box-shadow:0 -16px 48px rgba(15,23,42,.22);
+    max-width:520px;margin:0 auto;
+  }
+  .sheet.show{transform:translate3d(0,0,0)}
+  .sheet-handle{
+    width:38px;height:4.5px;border-radius:999px;background:rgba(15,23,42,.18);
+    margin:10px auto 2px;flex:0 0 auto;
+  }
+  .sheet-head{padding:10px 20px 8px;text-align:center}
+  .sheet-head h3{font-size:17px;color:var(--ink);font-weight:700;letter-spacing:-.01em}
+  .sheet-head p{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .sheet-search{padding:6px 16px 10px}
+  .sheet-search input{border-radius:999px;padding:10px 16px;font-size:16px}
+  .sheet-list{overflow-y:auto;padding:2px 12px calc(28px + env(safe-area-inset-bottom, 0px));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .sheet-list button{
+    display:flex;width:100%;min-height:48px;text-align:left;background:transparent;padding:13px 14px;
+    font-size:15.5px;color:var(--ink);border-bottom:1px solid var(--line);
+    align-items:center;justify-content:space-between;border-radius:11px;
+  }
+  .sheet-list button:active{background:rgba(15,36,58,.06);transform:scale(.99)}
+  .sheet-list button .tick{color:var(--navy);font-size:15px;font-weight:700;visibility:hidden}
+  .sheet-list button.sel{color:var(--navy);font-weight:700;background:rgba(15,36,58,.045)}
+  .sheet-list button.sel .tick{visibility:visible}
+  .sheet-create-btn{
+    width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:12px 14px;margin-bottom:8px;border-radius:11px;
+    background:linear-gradient(180deg,rgba(255,250,238,.96) 0%,#fffdf8 100%);
+    border:1px dashed rgba(199,160,93,.72);color:var(--navy);
+    font-size:14.5px;font-weight:600;text-align:left;
+    transition:background-color .16s var(--ease),transform .14s var(--ease);
+  }
+  .sheet-create-btn:active{transform:scale(.99);background:#fbf4e4}
+  .sheet-create-btn .sc-go{font-size:12px;color:#9a7128;font-weight:600;flex:0 0 auto}
+  .sheet-create-box{
+    display:flex;gap:8px;align-items:center;margin-bottom:10px;padding:8px;
+    background:var(--soft);border:1px solid var(--line-strong);border-radius:11px;
+  }
+  .sheet-create-box input{flex:1;min-width:0;padding:10px 12px;font-size:16px;border-radius:8px}
+  .sheet-create-box button{
+    flex:0 0 auto;min-height:42px;padding:0 16px;border-radius:8px;
+    background:var(--navy);color:#fff;font-size:14px;font-weight:600;white-space:nowrap;
+  }
+  .loading{text-align:center;color:var(--muted);padding:44px 0;font-size:14px}
+
+  /* 桌面端细腻悬停浮起 */
+  @media (hover:hover){
+    .evt-row:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:rgba(15,23,42,.13)}
+    .evt-row:hover .evt-row-go{transform:translateX(2px);color:var(--navy)}
+    .cal-cell.has:hover,.cal-cell.multi:hover{transform:translateY(-1.5px);box-shadow:0 4px 12px rgba(15,23,42,.1)}
+    .pub-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(15,36,58,.28)}
+    .hdr-pub-btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.24);border-color:rgba(229,200,145,.75);box-shadow:0 8px 22px rgba(0,0,0,.24)}
+    .btn:hover{filter:brightness(1.06);box-shadow:0 8px 22px rgba(15,36,58,.26)}
+    .btn-line:hover{background:var(--soft);border-color:rgba(15,23,42,.22)}
+    .my-bar .my-btn:hover,.day-filter-bar button:hover,.cal-toggle:hover{background:var(--soft)}
+    .filter-bar button:not(.on):hover{background:rgba(15,23,42,.06);color:var(--ink)}
+    .sheet-list button:hover{background:rgba(15,36,58,.04)}
+  }
+
+  @media (max-width:480px){
+    header h1.wordmark{font-size:25px}
+    header h1.wordmark .wm-sm{font-size:21px}
+    .hdr-pub-btn{padding:0 13px;font-size:13px}
+    .cal-card{padding:12px 10px 11px}
+    .cal-grid{gap:3px}
+    .cal-cell{min-height:46px;padding:4px 1px 3px;border-radius:9px;font-size:12px}
+    .cal-tag{font-size:9.5px;padding:1px 2px;margin-top:2px}
+    .evt-row{gap:10px;padding:12px 12px;border-radius:14px}
+    .evt-row-date{flex:0 0 54px;padding:6px 2px;border-radius:10px}
+    .evt-row-date .md{font-size:15.5px}
+    .evt-row-title{font-size:15px}
+    .card{padding:16px 14px}
+    .person-grid{flex-direction:column;align-items:stretch;gap:10px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="eyebrow">淄博市友好商协会</div>
+      <div class="brand-logo">
+        <h1 class="wordmark" aria-label="来捧场"><span class="wm-sm">来</span><span>捧</span><span>场</span></h1>
+        <span class="brand-en">PopIn</span>
+      </div>
+      <p>活动排期 · 邀约报名</p>
+    </div>
+    <button type="button" class="hdr-pub-btn" id="hdr-pub-btn" onclick="openNewView()">＋ 发布活动</button>
+  </div>
+</header>
+<main>
+  <!-- 活动列表页 -->
+  <section id="view-list">
+    <div id="my-setup-wrap"></div>
+    <div class="list-step-head" id="list-step-head"><span id="list-step-title">活动排期</span></div>
+    <div id="schedule-board"></div>
+    <div id="events"><div class="loading">正在载入活动 …</div></div>
+  </section>
+
+  <!-- 活动详情页（双视角：报名参会 / 主办方统计） -->
+  <section id="view-detail" class="hidden">
+    <button type="button" class="back" onclick="show('view-list')">← 返回列表</button>
+    <div class="card" id="detail-head"></div>
+
+    <!-- 视角切换 -->
+    <div class="role-switch" id="role-switch">
+      <span class="seg-thumb" aria-hidden="true"></span>
+      <button type="button" data-tab="reg" class="on" onclick="switchTab('reg')">报名参会</button>
+      <button type="button" data-tab="host" onclick="switchTab('host')">主办方统计</button>
+    </div>
+
+    <!-- 视角一：报名参会视角 -->
+    <div id="tab-reg">
+      <!-- 本会已报名确认凭证卡 -->
+      <div id="my-reg-confirm" class="hidden"></div>
+
+      <!-- 报名登记 / 修改表单 -->
+      <div class="card" id="reg-form-card">
+        <div class="sec-title"><span class="no">一</span><h2>商协会<span class="req">*</span></h2></div>
+        <button type="button" class="picker" id="org-picker" onclick="openSheet('reg')">
+          <span id="org-picker-text" class="ph">选择商协会</span><span class="chev">▾</span>
+        </button>
+
+        <div class="sec-title"><span class="no">二</span><h2>回复状态<span class="req">*</span></h2></div>
+        <div class="seg" id="f-status">
+          <span class="seg-thumb" aria-hidden="true"></span>
+          <button type="button" data-v="参加" class="on">参加</button>
+          <button type="button" data-v="待定">待定</button>
+          <button type="button" data-v="不参加">不参加</button>
+        </div>
+
+        <div id="f-join">
+          <div class="sec-title"><span class="no">三</span><h2>出席人员</h2></div>
+          <div class="stepper-row">
+            <span class="st-lbl">出席人数</span>
+            <div class="stepper">
+              <button type="button" onclick="stepCount(-1)">−</button>
+              <span class="val" id="f-count">2</span><span class="unit">人</span>
+              <button type="button" onclick="stepCount(1)">＋</button>
+            </div>
+          </div>
+          <div id="prefill-tip" class="muted hidden" style="margin:6px 0 2px;color:#55606d;line-height:1.5">已按本会信息自动带出，<button type="button" class="inline-link-btn" onclick="openOrgProfile(selOrg,'detail')">更新本会信息 →</button></div>
+          <div id="attendees-box"></div>
+        </div>
+
+        <label>备注</label>
+        <input id="f-note" placeholder="如：贺信已发、仅参加晚宴等">
+
+        <button type="button" class="btn" id="submit-reg-btn" onclick="submitReg()">确认提交</button>
+        <p class="muted" style="margin-top:10px;text-align:center">重复提交自动覆盖，历史记录灰显留痕</p>
+      </div>
+    </div>
+
+    <!-- 视角二：主办方统计 -->
+    <div id="tab-host" class="hidden">
+      <div class="card">
+        <!-- 主办方权限栏：非主办方看脱敏电话，主办方验证后看完整真实电话与完整导出 -->
+        <div class="host-auth-bar" id="host-auth-bar">
+          <div class="host-auth-txt" id="host-auth-txt">非秘书长电话已脱敏，验证主办方查看完整号码</div>
+          <button type="button" class="host-auth-btn" id="host-auth-btn" onclick="toggleHostUnlock()">主办方验证</button>
+        </div>
+        <div class="host-unlock-box hidden" id="host-unlock-box">
+          <input id="host-code-input" type="password" inputmode="numeric" placeholder="主办方查看码（默认联系人手机后4位）">
+          <button type="button" onclick="verifyHostCode()">验证</button>
+        </div>
+
+        <div class="sec-title"><span class="no">册</span><h2 id="list-title">已登记名单</h2></div>
+        <div class="filter-bar" id="list-filter">
+          <button type="button" data-f="全部" class="on">全部</button>
+          <button type="button" data-f="参加">参加</button>
+          <button type="button" data-f="待补全" id="filter-incomplete-btn">待补全人员</button>
+          <button type="button" data-f="有变更" id="filter-changed-btn">有变更</button>
+          <button type="button" data-f="待定">待定</button>
+          <button type="button" data-f="不参加">不参加 / 取消</button>
+        </div>
+        <ol class="list" id="reg-list"></ol>
+        <details>
+          <summary><span id="pending-title">尚未回复的商协会</span><span>▾</span></summary>
+          <div class="chips" id="pending-list"></div>
+        </details>
+        <div style="height:16px"></div>
+        <div class="row">
+          <button type="button" class="btn-line" onclick="copyText()">复制微信接龙</button>
+          <button type="button" class="btn-line" id="export-btn" onclick="exportCsv()">导出名单</button>
+        </div>
+        <button type="button" class="btn-line" style="margin-top:10px" onclick="copyRemindText()">复制待补全提醒</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 发布活动页 -->
+  <section id="view-new" class="hidden">
+    <button type="button" class="back" onclick="show('view-list')">← 返回列表</button>
+    <div class="card">
+      <div class="sec-title"><span class="no">邀</span><h2>发布活动</h2></div>
+      <label>主办商协会<span class="req">*</span></label>
+      <button type="button" class="picker" id="host-picker" onclick="openSheet('host')">
+        <span id="host-picker-text" class="ph">选择主办商协会</span><span class="chev">▾</span>
+      </button>
+      <label>活动名称<span class="req">*</span></label>
+      <input id="n-title" placeholder="如：2026 年会">
+      <label>时间<span class="req">*</span></label>
+      <input id="n-time" placeholder="如：2026年12月24日 17:30">
+      <label>地点<span class="req">*</span></label>
+      <input id="n-place" placeholder="如：宝山庄园">
+      <label>主办负责人（公开姓名职务，不公开电话）<span class="req">*</span></label>
+      <input id="n-leaders" placeholder="如：会长 王忠勇、党委书记 张某某">
+      <label>会务联系人（公开姓名与电话）<span class="req">*</span></label>
+      <div class="person-grid" style="margin-bottom:8px">
+        <div class="col-name"><input id="n-contact-name" placeholder="姓名（如：陈霆）"></div>
+        <div class="col-role"><input id="n-contact-role" value="秘书长" placeholder="职务"></div>
+      </div>
+      <input id="n-contact-phone" type="tel" inputmode="numeric" maxlength="11" placeholder="11 位手机号" oninput="syncHostCodeFromPhone()">
+      <label>会务邮箱</label>
+      <input id="n-email" type="email" placeholder="接收贺信、祝贺视频等">
+      <label>主办方查看码（默认联系人手机后4位）<span class="req">*</span></label>
+      <input id="n-hostcode" type="tel" inputmode="numeric" maxlength="8" placeholder="4位数字">
+      <button type="button" class="btn" onclick="createEvent()">发布活动</button>
+      <p class="muted" style="margin-top:10px;text-align:center">发布后将链接发至秘书长群即可登记</p>
+    </div>
+  </section>
+
+  <!-- 商会信息建立与核对页 -->
+  <section id="view-org-profile" class="hidden">
+    <button type="button" class="back" id="profile-back-btn" onclick="closeOrgProfile()">← 返回列表</button>
+    <div class="card">
+      <div class="sec-title"><span class="no">会</span><h2>建立 / 核对商会信息</h2></div>
+      <p class="muted" style="margin-bottom:14px;line-height:1.55">确认会长、秘书长等默认出席人，报名活动时自动带出。</p>
+      <label>商协会<span class="req">*</span></label>
+      <button type="button" class="picker" id="profile-org-picker" onclick="openSheet('profile')">
+        <span id="profile-org-text" class="ph">选择商协会</span><span class="chev">▾</span>
+      </button>
+      <div id="profile-members-box" style="margin-top:12px"></div>
+      <button type="button" class="btn-line" style="margin-top:12px" onclick="addProfileMember()">＋ 添加负责人</button>
+      <button type="button" class="btn" id="profile-save-btn" onclick="saveOrgProfile()">保存并返回</button>
+      <p class="muted" style="margin-top:10px;text-align:center">换届或换号时随时可回来更新</p>
+    </div>
+  </section>
+</main>
+<footer>来捧场 PopIn · 淄博市友好商协会</footer>
+
+<div class="sheet-mask" id="sheet-mask" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <div class="sheet-head"><h3>选择或建立商协会</h3><p>搜索通讯录名录，或新建尚未收录的商协会</p></div>
+  <div class="sheet-search"><input id="sheet-q" placeholder="输入商协会名称搜索或新建" oninput="renderSheet()"></div>
+  <div class="sheet-list" id="sheet-list"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 国内云数据库配置（Bmob）=====
+   注册应用后填入 Application ID 与 REST API Key，页面即全群共享。
+   未填时为本地演示数据，便于先看版式与流程。 */
+const BMOB = { appId: '__APP_ID__', restKey: '__REST_KEY__', base: 'https://api.bmobcloud.com/1/classes/' };
+const CLOUD = BMOB.appId.indexOf('__') !== 0;
+
+async function api(cls, method, body, query){
+  const r = await fetch(BMOB.base + cls + (query || ''), {
+    method: method || 'GET',
+    headers: { 'X-Bmob-Application-Id': BMOB.appId, 'X-Bmob-REST-API-Key': BMOB.restKey, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : null
+  });
+  if(!r.ok) throw new Error(cls + ' ' + r.status);
+  return r.json();
+}
+
+const ORGS = ["淄博江西商会","淄博市五金机电商会","淄博市机电商会","淄博市五金商会","淄博温州商会","淄博鲁西南商会","淄博江苏商会","淄博内蒙古商会","淄博徽商商会","淄博楚商商会","淄博晋商商会","淄博菏泽商会","淄博川渝商会","淄博河南商会","淄博吉林商会","淄博河北商会","淄博黑龙江商会","淄博滨州商会","淄博湖南商会","淄博福建商会","淄博陕西商会","淄博装备制造协会","淄博专线物流协会","淄博教练型企业家协会","淄博市中小企商会","淄博市旗袍协会","张店女企商会","张店青企商会","张店区标识商会","张店中小企商会","张店公园街道商会","淄博高新区中小企业商会","张店区物流协会","淄博市日照商会","淄博市技术经理人协会","淄博市临沂商会","淄博市标识行业商会","淄博武城商会","淄博聊城商会","张店区沂南商会","淄博市氢能产业商会","淄博市妇女就业创业协会","淄博市园林协会","淄博市临朐商会","淄博市德州商会"];
+
+const ROLES = ['会长','执行会长','党委书记','副会长','秘书长','工会主席','妇联主任','理事','会员','其他'];
+const CN_NUM = ['一','二','三','四','五','六','七','八','九','十'];
+const LS_ORG_KEY = 'zibo_chamber_my_org';
+const LS_CUSTOM_ORGS_KEY = 'zibo_chamber_custom_orgs_v1';
+try {
+  const _co = JSON.parse(localStorage.getItem(LS_CUSTOM_ORGS_KEY) || '[]');
+  if(Array.isArray(_co)) _co.forEach(n=>{ const s=String(n||'').trim(); if(s && !ORGS.includes(s)) ORGS.push(s); });
+} catch(e){}
+
+/* 通讯录主要负责人与秘书长公开联系信息（会长仅展示姓名，秘书长公开姓名与电话） */
+const ORG_DIR = {
+  '淄博江西商会': { leaders:'会长 杨小平', pres:'杨小平', presPhone:'13355267068', sg:'郑建钟', sgPhone:'18678156777' },
+  '淄博市五金机电商会': { leaders:'会长 王忠勇', pres:'王忠勇', presPhone:'18653359388', sg:'陈霆', sgPhone:'13606431289' },
+  '淄博市机电商会': { leaders:'会长 王忠勇', pres:'王忠勇', presPhone:'18653359388', sg:'陈霆', sgPhone:'13606431289' },
+  '淄博市五金商会': { leaders:'会长 王忠勇', pres:'王忠勇', presPhone:'18653359388', sg:'陈霆', sgPhone:'13606431289' },
+  '淄博温州商会': { leaders:'会长 李陈', pres:'李陈', presPhone:'18560866666', sg:'俞芋渊', sgPhone:'18369910111' },
+  '淄博鲁西南商会': { leaders:'会长 董开宇', pres:'董开宇', presPhone:'18764387666', sg:'刘爱云', sgPhone:'18686413134' },
+  '淄博江苏商会': { leaders:'会长 陶旺', pres:'陶旺', presPhone:'13805332633', sg:'王良飞', sgPhone:'18053321888' },
+  '淄博内蒙古商会': { leaders:'会长 张泽平', pres:'张泽平', presPhone:'13305331333', sg:'丁国栋', sgPhone:'18505330429' },
+  '淄博徽商商会': { leaders:'会长 黄劲松', pres:'黄劲松', presPhone:'13553190319', sg:'杜亮', sgPhone:'18560818888' },
+  '淄博楚商商会': { leaders:'会长 余胜波', pres:'余胜波', presPhone:'13053383388', sg:'李新兵', sgPhone:'15963115166' },
+  '淄博晋商商会': { leaders:'会长 李斌', pres:'李斌', presPhone:'18605330849', sg:'吉明亮', sgPhone:'13053390965' },
+  '淄博菏泽商会': { leaders:'会长 赵随', pres:'赵随', presPhone:'13506432888', sg:'张增琴', sgPhone:'13905336625' },
+  '淄博川渝商会': { leaders:'会长 邹爱华', pres:'邹爱华', presPhone:'13606431663', sg:'赖庆雄', sgPhone:'13864388877' },
+  '淄博河南商会': { leaders:'会长 张永刚', pres:'张永刚', presPhone:'18653389999', sg:'高昂', sgPhone:'15689069299' },
+  '淄博吉林商会': { leaders:'会长 孙健', pres:'孙健', presPhone:'13806489999', sg:'李建伟', sgPhone:'15564478888' },
+  '淄博河北商会': { leaders:'会长 崔新冀', pres:'崔新冀', presPhone:'13365333773', sg:'韩忠建', sgPhone:'13905333577' },
+  '淄博黑龙江商会': { leaders:'会长 杨宏颖', pres:'杨宏颖', presPhone:'18678135678', sg:'连成慧', sgPhone:'15069116888' },
+  '淄博滨州商会': { leaders:'会长 肖向东', pres:'肖向东', presPhone:'13953349888', sg:'唐贺新', sgPhone:'19862586199' },
+  '淄博湖南商会': { leaders:'会长 曾华生', pres:'曾华生', presPhone:'13864382878', sg:'杨承风', sgPhone:'13413414314' },
+  '淄博福建商会': { leaders:'会长 陈建', pres:'陈建', presPhone:'15866266666', sg:'简威增', sgPhone:'15666431439' },
+  '淄博陕西商会': { leaders:'会长 罗逸飞', pres:'罗逸飞', presPhone:'15853332386', sg:'马咏梅', sgPhone:'19953363914' },
+  '淄博装备制造协会': { leaders:'会长 郑辉', pres:'郑辉', presPhone:'18906439555', sg:'胡晓博', sgPhone:'18560279890' },
+  '淄博专线物流协会': { leaders:'会长 宫聿波', pres:'宫聿波', presPhone:'15853389999', sg:'毛建坤', sgPhone:'15053312666' },
+  '淄博教练型企业家协会': { leaders:'会长 郑新玲', pres:'郑新玲', presPhone:'13181934491', sg:'孙启志', sgPhone:'15065887979' },
+  '淄博市中小企商会': { leaders:'会长 张良金', pres:'张良金', presPhone:'18953328777', sg:'闫兵', sgPhone:'13355202365' },
+  '淄博市旗袍协会': { leaders:'会长 董青', pres:'董青', presPhone:'13964331566', sg:'宋玉霞', sgPhone:'15315231008' },
+  '张店女企商会': { leaders:'会长 胡慢慢', pres:'胡慢慢', presPhone:'17615778675', sg:'丁凤', sgPhone:'15762886757' },
+  '张店青企商会': { leaders:'会长 邢桂宾', pres:'邢桂宾', presPhone:'13964316333', sg:'毕清林', sgPhone:'18560929991' },
+  '张店区标识商会': { leaders:'会长 于晓', pres:'于晓', presPhone:'19953367687', sg:'曾博萌', sgPhone:'15753329777' },
+  '张店中小企商会': { leaders:'会长 张建军', pres:'张建军', presPhone:'13969311918', sg:'王晓松', sgPhone:'18816199555' },
+  '张店公园街道商会': { leaders:'会长 孟凡伟', pres:'孟凡伟', presPhone:'17658607687', sg:'王楠', sgPhone:'13153380187' },
+  '淄博高新区中小企业商会': { leaders:'会长 姬红', pres:'姬红', presPhone:'18605331058', sg:'陈滨', sgPhone:'13964416725' },
+  '张店区物流协会': { leaders:'会长 田国川', pres:'田国川', presPhone:'13864388025', sg:'嵩峰', sgPhone:'13145333333' },
+  '淄博市日照商会': { leaders:'会长 李洪涛', pres:'李洪涛', presPhone:'13705337126', sg:'孙立秀', sgPhone:'13070600999' },
+  '淄博市技术经理人协会': { leaders:'会长 王洪森', pres:'王洪森', presPhone:'13305335833', sg:'李新峰', sgPhone:'15564451535' },
+  '淄博市临沂商会': { leaders:'会长 刘之明', pres:'刘之明', presPhone:'13011628578', sg:'徐晓峰', sgPhone:'13287001199' },
+  '淄博市标识行业商会': { leaders:'会长 王传山', pres:'王传山', presPhone:'18678136222', sg:'马基生', sgPhone:'18560312999' },
+  '淄博武城商会': { leaders:'会长 王勇', pres:'王勇', presPhone:'13655332988', sg:'齐章文', sgPhone:'18954415333' },
+  '淄博聊城商会': { leaders:'会长(拟) 张道勇', pres:'张道勇', presPhone:'18765339999', sg:'赵静', sgPhone:'13561638379' },
+  '张店区沂南商会': { leaders:'会长 高丙来', pres:'高丙来', presPhone:'13964316986', sg:'朱全全', sgPhone:'19353311419' },
+  '淄博市氢能产业商会': { leaders:'会长 杨高峰', pres:'杨高峰', presPhone:'13409052999', sg:'付丽慧', sgPhone:'13864330082' },
+  '淄博市妇女就业创业协会': { leaders:'会长 刘芳', pres:'刘芳', presPhone:'13355212666', sg:'向秀梅', sgPhone:'15553329067' }
+};
+
+const SEED = {
+  events: [
+    {id:'e1', host:'淄博市五金机电商会', title:'2026 年会', time:'2026年12月24日 17:30', place:'宝山庄园', leaders:'会长 王忠勇', contactName:'陈霆', contactRole:'秘书长', contactPhone:'13606431289', contact:'陈霆（秘书长）13606431289', email:'', hostCode:'1289', mon:'12月', day:'24', week:'星期四'},
+    {id:'e3', host:'淄博温州商会', title:'2026 年度盛典（示例）', time:'2026年12月24日 14:30', place:'齐盛国际宾馆', leaders:'会长 李陈', contactName:'俞芋渊', contactRole:'秘书长', contactPhone:'18369910111', contact:'俞芋渊（秘书长）18369910111', email:'', hostCode:'0111', mon:'12月', day:'24', week:'星期四'},
+    {id:'e4', host:'淄博徽商商会', title:'2026 迎春团拜会（示例）', time:'2026年12月28日 17:30', place:'淄博喜来登酒店', leaders:'会长 黄劲松', contactName:'杜亮', contactRole:'秘书长', contactPhone:'18560818888', contact:'杜亮（秘书长）18560818888', email:'', hostCode:'8888', mon:'12月', day:'28', week:'星期一'},
+    {id:'e2', host:'淄博川渝商会', title:'“聚力同行，商耀未来”迎新晚会', time:'2027年1月1日 17:00', place:'北京路齐盛国际宾馆宴会厅3楼', leaders:'会长 邹爱华', contactName:'吴洪祥', contactRole:'会务', contactPhone:'13573388234', contact:'吴洪祥（会务）13573388234 · 赖庆雄（秘书长）13864388877', email:'wuhongxiang11@126.com', hostCode:'8234', mon:'1月', day:'1', week:'星期五'},
+    {id:'e5', host:'淄博江苏商会', title:'2027 新春联谊会（示例）', time:'2027年1月8日 17:30', place:'蓝海国际大饭店', leaders:'会长 陶旺', contactName:'王良飞', contactRole:'秘书长', contactPhone:'18053321888', contact:'王良飞（秘书长）18053321888', email:'', hostCode:'1888', mon:'1月', day:'8', week:'星期五'}
+  ],
+  regs: [
+    ['e1','淄博教练型企业家协会',2,[{name:'王昌峰',role:'会长',phone:'13853301122'},{name:'孙启志',role:'秘书长',phone:'13953302233'}]],
+    ['e1','张店中小企商会',2,[{name:'王晓松',role:'秘书长',phone:'13753303344'}]],
+    ['e1','淄博专线物流协会',2,[]],['e1','淄博湖南商会',2,[]],['e1','淄博武城商会',2,[{name:'齐章文',role:'秘书长',phone:'18954415333'}]],
+    ['e1','淄博吉林商会',2,[]],['e1','淄博内蒙古商会',2,[]],['e1','淄博陕西商会',2,[]],
+    ['e1','淄博江苏商会',2,[]],['e1','淄博江西商会',2,[]],['e1','淄博徽商商会',2,[]],
+    ['e1','淄博福建商会',2,[]],['e1','淄博河南商会',2,[]],['e1','淄博装备制造协会',2,[]],
+    ['e1','淄博晋商商会',2,[]],['e1','淄博黑龙江商会',2,[]],['e1','张店女企商会',2,[]],
+    ['e1','淄博温州商会',2,[]],['e1','淄博川渝商会',2,[]],['e1','淄博市标识行业商会',2,[]],
+    ['e1','淄博市临沂商会',2,[]],['e1','淄博市妇女就业创业协会',2,[]],['e1','淄博聊城商会',2,[]],
+    ['e2','淄博徽商商会',2,[]],['e2','淄博内蒙古商会',2,[]],['e2','淄博湖南商会',2,[]],['e2','淄博陕西商会',2,[]],
+    ['e2','淄博市五金机电商会',2,[{name:'陈霆',role:'秘书长',phone:'13606431289'}]],
+    ['e2','张店中小企商会',2,[{name:'王晓松',role:'秘书长',phone:'18816199555'}]],
+    ['e2','淄博菏泽商会',2,[]],['e2','淄博江苏商会',2,[]],['e2','淄博市临朐商会',2,[]],
+    ['e2','淄博专线物流协会',2,[]],['e2','淄博河北商会',2,[]],['e2','淄博市德州商会',2,[]]
+  ].map(r=>{
+    const people = r[3] || [];
+    const pairs = people.map(p=>`${p.name} ${p.role}`);
+    return {eventId:r[0],org:r[1],status:'参加',count:r[2],p1:pairs[0]||'',p2:pairs[1]||'',attendees:pairs.join('、'),people,note:''};
+  })
+};
+
+let db = { events: [], regs: [] };
+let curEvent = null, curStatus = '参加', curTab = 'reg', selOrg = '', selHost = '', sheetTarget = 'reg', countVal = 2, listFilter = '全部';
+let unlockedHosts = {}; // { [eventId]: true }
+let verifiedOrgs = {}; // { [eventId + '|' + org]: true }
+let pendingGuardAction = null;
+
+function nowShort(){
+  const d = new Date();
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function getOrgAllowedCodes(eventId, org){
+  const codes = new Set();
+  const exist = regsOf(eventId).find(r=>r.org===org);
+  if(exist && Array.isArray(exist.people)){
+    exist.people.forEach(p=>{
+      const ph = String(p.phone || p.contact || '').trim();
+      if(/^1[3-9]\d{9}$/.test(ph)) codes.add(ph.slice(-4));
+    });
+  }
+  const dir = ORG_DIR[org];
+  if(dir && dir.sgPhone && /^1[3-9]\d{9}$/.test(dir.sgPhone)) codes.add(dir.sgPhone.slice(-4));
+  const ev = db.events.find(e=>e.id===eventId);
+  if(ev && codes.size > 0) codes.add(getEventHostCode(ev));
+  return Array.from(codes);
+}
+function needsOrgVerify(eventId, org){
+  if(isHostUnlocked()) return false;
+  if(verifiedOrgs[eventId + '|' + org]) return false;
+  const exist = regsOf(eventId).find(r=>r.org===org);
+  if(!exist) return false;
+  return getOrgAllowedCodes(eventId, org).length > 0;
+}
+function snapSummary(r){
+  if(!r) return '';
+  if(r.status === '参加'){
+    const names = fmtAttendees(r);
+    return `参加 ${r.count}人${names ? '（' + names + '）' : '（待补全人员）'}`;
+  }
+  return r.status + (r.note ? `（${r.note}）` : '');
+}
+function changeCountOf(r){
+  const h = Array.isArray(r.history) ? r.history : [];
+  if(h.length > 1) return h.length - 1;
+  return (r.status === '已取消' || r.changeNote) ? 1 : 0;
+}
+function updateSubmitBtnLabel(){
+  const btn = document.getElementById('submit-reg-btn');
+  if(btn) btn.textContent = selOrg ? `确认提交（${selOrg}）` : '确认提交';
+}
+const LS_PROFILE_KEY = 'zibo_chamber_org_profiles';
+let orgProfiles = {};
+let profileOrg = '';
+let profileReturnTo = 'list';
+try {
+  const rawP = localStorage.getItem(LS_PROFILE_KEY);
+  if(rawP) orgProfiles = JSON.parse(rawP) || {};
+} catch(e){}
+function applyOrgProfileToDir(org, prof){
+  if(!org || !prof || !Array.isArray(prof.members)) return;
+  const ms = prof.members;
+  const pres = ms.find(m=>m.role==='会长' && m.name);
+  const sg = ms.find(m=>m.role==='秘书长' && m.name);
+  const party = ms.find(m=>(m.role==='党委书记' || m.role==='党支部书记') && m.name);
+  const leaderParts = [];
+  if(pres) leaderParts.push('会长 ' + pres.name);
+  if(party) leaderParts.push('党支部书记 ' + party.name);
+  const base = ORG_DIR[org] || {};
+  ORG_DIR[org] = Object.assign({}, base, {
+    leaders: leaderParts.length ? leaderParts.join('、') : (base.leaders || ''),
+    pres: pres ? pres.name : (base.pres || ''),
+    presPhone: pres ? (pres.phone || '') : (base.presPhone || ''),
+    sg: sg ? sg.name : (base.sg || ''),
+    sgPhone: sg ? (sg.phone || '') : (base.sgPhone || ''),
+    members: ms
+  });
+}
+Object.keys(orgProfiles).forEach(k=>applyOrgProfileToDir(k, orgProfiles[k]));
+let myOrg = '';
+try {
+  myOrg = localStorage.getItem(LS_ORG_KEY) || '';
+  if(myOrg === '高新区中小企商会'){
+    myOrg = '淄博高新区中小企业商会';
+    localStorage.setItem(LS_ORG_KEY, myOrg);
+  }
+} catch(e){}
+
+function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function maskPhone(p){
+  const s = String(p||'').trim();
+  if(/^1[3-9]\d{9}$/.test(s)) return s.slice(0,3) + '****' + s.slice(7);
+  return s ? '已登记（仅主办方可见）' : '';
+}
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
+function playAnim(el, cls){
+  if(!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+function syncSlider(container, instant){
+  if(!container) return;
+  const thumb = container.querySelector('.seg-thumb');
+  const active = container.querySelector('button.on');
+  if(!thumb || !active || !active.offsetWidth) return;
+  const firstReveal = thumb.style.opacity !== '1';
+  if(instant || firstReveal) thumb.style.transition = 'none';
+  thumb.style.width = active.offsetWidth + 'px';
+  thumb.style.transform = `translate3d(${active.offsetLeft}px,0,0)`;
+  thumb.style.opacity = '1';
+  if(instant || firstReveal){
+    void thumb.offsetWidth;
+    thumb.style.transition = '';
+  }
+}
+function syncAllSliders(instant){
+  syncSlider(document.getElementById('role-switch'), instant);
+  syncSlider(document.getElementById('f-status'), instant);
+  syncSlider(document.querySelector('#schedule-board .month-tabs'), instant);
+}
+function show(id){
+  ['view-list','view-detail','view-new','view-org-profile'].forEach(v=>document.getElementById(v).classList.toggle('hidden', v!==id));
+  const hp = document.getElementById('hdr-pub-btn');
+  if(hp) hp.classList.toggle('hidden', id==='view-new');
+  playAnim(document.getElementById(id), 'view-anim');
+  window.scrollTo(0,0);
+  if(id==='view-list') renderList();
+  requestAnimationFrame(()=>syncAllSliders(true));
+}
+function regsOf(id){ return db.regs.filter(r=>r.eventId===id); }
+
+function isOrgProfileConfirmed(org){
+  return !!(org && orgProfiles[org] && Array.isArray(orgProfiles[org].members));
+}
+
+function updateMyOrgBar(){
+  const wrap = document.getElementById('my-setup-wrap');
+  const titleEl = document.getElementById('list-step-title');
+  if(!wrap) return;
+  if(titleEl) titleEl.textContent = '活动排期';
+  const orgIcon = '<svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 11h1M14 11h1M9 15h1M14 15h1"/></svg>';
+  const pickPill = '<span class="ms-pill">选择<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.2L8 3.2l3 3"/><path d="M5 9.8L8 12.8l3-3"/></svg></span>';
+  if(!myOrg){
+    wrap.innerHTML = `<div class="my-bar pending">
+      <div class="my-step-hint"><span class="step-dot" aria-hidden="true"></span>第一步 · 请先选择或建立商会信息</div>
+      <button type="button" class="my-select" onclick="openSheet('my')"><span class="ms-main">${orgIcon}<span class="ms-txt ph">选择或建立商协会</span></span>${pickPill}</button>
+      <div class="my-foot-row">
+        <div class="my-sub">未收录可自行建立，报名自动带出</div>
+        <button type="button" class="my-btn primary" onclick="openSheet('profile')">建立 / 核对 ›</button>
+      </div>
+    </div>`;
+    return;
+  }
+  const defs = defaultPeopleForOrg(myOrg);
+  const defSummary = defs.length ? defs.map(p=>`${p.role} ${p.name}`).join('、') : '暂未录入';
+  const ok = isOrgProfileConfirmed(myOrg);
+  wrap.innerHTML = `<div class="my-bar ${ok?'confirmed':'pending'}">
+    ${ok
+      ? '<div class="my-ok-hint">✓ 商会信息已核对 · 报名自动带出</div>'
+      : '<div class="my-step-hint"><span class="step-dot" aria-hidden="true"></span>第一步 · 请先选择并核对商会信息</div>'}
+    <button type="button" class="my-select" onclick="openSheet('my')"><span class="ms-main">${orgIcon}<span class="ms-txt">${esc(myOrg)}</span></span>${pickPill}</button>
+    <div class="my-foot-row">
+      <div class="my-sub">默认出席：${esc(defSummary)}</div>
+      <button type="button" class="my-btn ${ok?'':'primary'}" onclick="openOrgProfile(myOrg,'list')">${ok?'修改商会信息':'核对商会信息 ›'}</button>
+    </div>
+  </div>`;
+}
+
+function parseDateParts(str){
+  const m = String(str||'').match(/(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})/);
+  if(!m) return { mon:'活动', day:'·', week:'' };
+  const y = +m[1], mo = +m[2], d = +m[3];
+  const dt = new Date(y, mo - 1, d);
+  const w = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][dt.getDay()] || '';
+  return { mon: mo + '月', day: String(d), week: w };
+}
+
+function isHostUnlocked(){
+  return !!(curEvent && unlockedHosts[curEvent.id]);
+}
+
+function getEventHostCode(ev){
+  if(ev && ev.hostCode) return String(ev.hostCode).trim();
+  const m = String((ev && ev.contact) || '').match(/(\d{4})\s*$/);
+  return m ? m[1] : '8888';
+}
+
+async function loadData(){
+  if(!CLOUD){ db = JSON.parse(JSON.stringify(SEED)); return; }
+  const ev = await api('Event','GET',null,'?limit=100&order=-createdAt');
+  const rg = await api('Reg','GET',null,'?limit=1000');
+  db.events = ev.results.map(e=>({id:e.objectId,host:e.host,title:e.title,time:e.time,place:e.place,contact:e.contact||'',hostCode:e.hostCode||'',mon:e.mon||'',day:e.day||'',week:e.week||''}));
+  db.regs = rg.results.map(r=>({objectId:r.objectId,eventId:r.eventId,org:r.org,status:r.status,count:r.count,p1:r.p1||'',p2:r.p2||'',attendees:r.attendees||'',people:Array.isArray(r.people)?r.people:[],lastPeople:Array.isArray(r.lastPeople)?r.lastPeople:[],note:r.note||'',changeNote:r.changeNote||'',history:Array.isArray(r.history)?r.history:[]}));
+  if(db.events.length===0){
+    for(const e of SEED.events){
+      const c = await api('Event','POST',{host:e.host,title:e.title,time:e.time,place:e.place,contact:e.contact,hostCode:e.hostCode,mon:e.mon,day:e.day,week:e.week});
+      for(const r of SEED.regs.filter(x=>x.eventId===e.id))
+        await api('Reg','POST',{eventId:c.objectId,org:r.org,status:r.status,count:r.count,p1:r.p1,p2:r.p2,attendees:r.attendees,people:r.people,note:''});
+    }
+    return loadData();
+  }
+}
+async function refresh(){
+  updateMyOrgBar();
+  try{
+    await loadData();
+    renderList();
+    if(curEvent){
+      curEvent = db.events.find(e=>e.id===curEvent.id)||curEvent;
+      document.getElementById('detail-head').innerHTML = eventCard(curEvent,false);
+      renderMyConfirmCard();
+      renderHostAuthUI();
+      renderRegs();
+    }
+  } catch(e){
+    document.getElementById('events').innerHTML = '<div class="card muted" style="text-align:center">载入失败，请检查网络后刷新页面</div>';
+  }
+}
+
+function myStatusTag(eventId){
+  if(!myOrg) return '';
+  const r = regsOf(eventId).find(x=>x.org===myOrg);
+  if(!r) return '<span class="my-tag todo">本会待回复</span>';
+  if(r.status==='参加') return `<span class="my-tag ok">本会已报 · ${r.count}人</span>`;
+  if(r.status==='待定') return '<span class="my-tag maybe">本会待定</span>';
+  if(r.status==='已取消') return '<span class="my-tag no">本会已取消</span>';
+  return '<span class="my-tag no">本会不参加</span>';
+}
+
+function formatHostContactHtml(e){
+  if(e.contactName && e.contactPhone){
+    const role = e.contactRole ? `（${esc(e.contactRole)}）` : '';
+    if(e.contact && e.contact.indexOf(e.contactPhone) >= 0 && e.contact.length > (e.contactName.length + e.contactPhone.length + 10)){
+      return esc(e.contact).replace(/(1[3-9]\d{9})/g, '<a class="tel-link" href="tel:$1">$1</a>');
+    }
+    return `${esc(e.contactName)}${role} <a class="tel-link" href="tel:${esc(e.contactPhone)}">${esc(e.contactPhone)}</a>`;
+  }
+  if(e.contact){
+    return esc(e.contact).replace(/(1[3-9]\d{9})/g, '<a class="tel-link" href="tel:$1">$1</a>');
+  }
+  return '';
+}
+
+function eventCard(e, withBtn){
+  const rs = regsOf(e.id).filter(r=>r.status==='参加');
+  const people = rs.reduce((a,r)=>a+(+r.count||0),0);
+  const replied = new Set(regsOf(e.id).map(r=>r.org));
+  const pending = ORGS.filter(o=>!replied.has(o) && o!==e.host).length;
+  const dp = (e.mon && e.day) ? {mon:e.mon,day:e.day,week:e.week||''} : parseDateParts(e.time);
+  const leaders = e.leaders || (ORG_DIR[e.host] ? ORG_DIR[e.host].leaders : '');
+  const contactHtml = formatHostContactHtml(e);
+  return `<div class="evt-top">
+      <div class="date-block"><div class="m">${esc(dp.mon)}</div><div class="d">${esc(dp.day)}</div><div class="w">${esc(dp.week)}</div></div>
+      <div class="evt-body">
+        <div class="evt-head-row">
+          <div class="evt-host">${esc(e.host)}</div>
+          ${withBtn ? myStatusTag(e.id) : ''}
+        </div>
+        <div class="evt-title">${esc(e.title)}</div>
+        <div class="evt-meta">时间：<b>${esc(e.time)}</b><br>地点：<b>${esc(e.place)}</b>${leaders?'<br>主办：<b>'+esc(leaders)+'</b>':''}${contactHtml?'<br>联系：<b>'+contactHtml+'</b>':''}${e.email?'<br>邮箱：<b>'+esc(e.email)+'</b>':''}</div>
+        ${!withBtn ? `<button type="button" class="btn-sm" onclick="copyEventBrief()">复制活动时间地点</button>` : ''}
+      </div>
+    </div>
+    <div class="stats">
+      <div><div class="n">${rs.length}</div><div class="t">家已确认</div></div>
+      <div><div class="n">${people}</div><div class="t">人出席</div></div>
+      <div><div class="n">${pending}</div><div class="t">家待回复</div></div>
+    </div>
+    ${withBtn?`<button type="button" class="btn" onclick="openEvent('${e.id}')">进入活动 · 报名 / 查看统计</button>`:''}`;
+}
+
+let boardMonth = '';
+let boardDate = '';
+let calCollapsed = false;
+
+function eventDateMeta(e){
+  const m = String(e.time||'').match(/(\d{4})\s*[年\-/.]\s*(\d{1,2})\s*[月\-/.]\s*(\d{1,2})\s*日?(?:\s*(\d{1,2}:\d{2}))?/);
+  if(!m) return { ym:'other', ymd:'', year:0, month:0, day:0, clock:'', week:e.week||'' };
+  const y = +m[1], mo = +m[2], d = +m[3];
+  const p = n => String(n).padStart(2,'0');
+  const dt = new Date(y, mo - 1, d);
+  const w = ['周日','周一','周二','周三','周四','周五','周六'][dt.getDay()] || '';
+  return { ym:`${y}-${p(mo)}`, ymd:`${y}-${p(mo)}-${p(d)}`, year:y, month:mo, day:d, clock:m[4]||'', week:w };
+}
+
+function shortOrgName(name){
+  let s = String(name||'').replace(/^淄博市?|^张店区?|^高新区/,'').replace(/商协会$|商会$|协会$/,'');
+  if(!s) s = String(name||'');
+  return s.length > 4 ? s.slice(0,4) : s;
+}
+
+function selectBoardMonth(ym){
+  boardMonth = ym;
+  boardDate = '';
+  renderList();
+}
+function selectBoardDate(ymd){
+  boardDate = (boardDate === ymd) ? '' : ymd;
+  renderList();
+}
+function toggleCalendarFold(){
+  calCollapsed = !calCollapsed;
+  const wrap = document.getElementById('cal-body-wrap');
+  const btn = document.querySelector('#schedule-board .cal-toggle');
+  if(wrap && btn){
+    wrap.classList.toggle('folded', calCollapsed);
+    btn.textContent = calCollapsed ? '展开 ▾' : '收起 ▴';
+    return;
+  }
+  renderList();
+}
+
+let _prevMonthThumb = null;
+function renderScheduleBoard(sortedEvents, dayMap){
+  const box = document.getElementById('schedule-board');
+  if(!box) return;
+  const oldActive = box.querySelector('.month-tabs button.on');
+  if(oldActive && oldActive.offsetWidth){
+    _prevMonthThumb = { left: oldActive.offsetLeft, width: oldActive.offsetWidth };
+  }
+  const monthCounts = {};
+  const months = [];
+  sortedEvents.forEach(e=>{
+    const ym = e._dm.ym;
+    if(ym === 'other') return;
+    if(!monthCounts[ym]){ monthCounts[ym] = 0; months.push(ym); }
+    monthCounts[ym]++;
+  });
+  if(!boardMonth || (boardMonth !== 'all' && !monthCounts[boardMonth])){
+    boardMonth = months[0] || 'all';
+  }
+  const tabsHtml = `<div class="month-tabs"><span class="seg-thumb" aria-hidden="true"></span>${months.map(ym=>{
+    const [y,mo] = ym.split('-');
+    return `<button type="button" class="month-tab ${boardMonth===ym?'on':''}" onclick="selectBoardMonth('${ym}')">${y}年${+mo}月 (${monthCounts[ym]}场)</button>`;
+  }).join('')}<button type="button" class="month-tab ${boardMonth==='all'?'on':''}" onclick="selectBoardMonth('all')">全部 (${sortedEvents.length}场)</button></div>`;
+
+  let calHtml = '';
+  if(boardMonth !== 'all' && /^\d{4}-\d{2}$/.test(boardMonth)){
+    const [yStr, mStr] = boardMonth.split('-');
+    const y = +yStr, mo = +mStr;
+    const firstDay = new Date(y, mo - 1, 1);
+    const startPad = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(y, mo, 0).getDate();
+    const p = n => String(n).padStart(2,'0');
+    let cells = '';
+    for(let i=0; i<startPad; i++) cells += '<div class="cal-cell empty"></div>';
+    for(let d=1; d<=daysInMonth; d++){
+      const ymd = `${y}-${p(mo)}-${p(d)}`;
+      const evs = dayMap[ymd] || [];
+      if(!evs.length){
+        cells += `<div class="cal-cell"><span class="cal-num">${d}</span></div>`;
+      } else {
+        const multi = evs.length > 1;
+        const sel = boardDate === ymd;
+        const tag = multi ? `${evs.length}场` : shortOrgName(evs[0].host);
+        let dotHtml = '';
+        if(myOrg){
+          const allJoined = evs.every(ev => regsOf(ev.id).some(r => r.org === myOrg && r.status === '参加'));
+          dotHtml = `<span class="cal-dot ${allJoined ? 'ok' : 'todo'}"></span>`;
+        }
+        cells += `<button type="button" class="cal-cell ${multi?'multi':'has'} ${sel?'sel':''}" onclick="selectBoardDate('${ymd}')">${dotHtml}<span class="cal-num">${d}</span><span class="cal-tag">${esc(tag)}</span></button>`;
+      }
+    }
+    calHtml = `<div class="cal-card">
+      <div class="cal-head">
+        <div class="cal-title">${y}年${mo}月排期</div>
+        <button type="button" class="cal-toggle" onclick="toggleCalendarFold()">${calCollapsed ? '展开 ▾' : '收起 ▴'}</button>
+      </div>
+      <div class="cal-body-wrap ${calCollapsed?'folded':''}" id="cal-body-wrap"><div class="cal-body-inner">
+        <div class="cal-legend"><span><i style="background:#24693d"></i>已报</span><span><i style="background:#cfa968"></i>待回复</span><span><i style="background:#b84238"></i>同日多场</span></div>
+        <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="cal-grid">${cells}</div>
+      </div></div>
+    </div>`;
+  }
+
+  let dayBarHtml = '';
+  if(boardDate){
+    const cnt = (dayMap[boardDate] || []).length;
+    const [,mo,da] = boardDate.split('-');
+    dayBarHtml = `<div class="day-filter-bar"><span>已筛选：<b>${+mo}月${+da}日</b>（共 ${cnt} 场活动）</span><button type="button" onclick="selectBoardDate('${boardDate}')">看全月</button></div>`;
+  }
+  box.innerHTML = tabsHtml + calHtml + dayBarHtml;
+  const mt = box.querySelector('.month-tabs');
+  if(mt){
+    const thumb = mt.querySelector('.seg-thumb');
+    if(_prevMonthThumb && thumb){
+      thumb.style.transition = 'none';
+      thumb.style.width = _prevMonthThumb.width + 'px';
+      thumb.style.transform = `translate3d(${_prevMonthThumb.left}px,0,0)`;
+      thumb.style.opacity = '1';
+      void thumb.offsetWidth;
+      thumb.style.transition = '';
+      requestAnimationFrame(()=>syncSlider(mt, false));
+    } else {
+      requestAnimationFrame(()=>syncSlider(mt, true));
+    }
+  }
+}
+
+function eventRowHtml(e, isConflict, idx){
+  const dm = e._dm;
+  const rs = regsOf(e.id).filter(r=>r.status==='参加');
+  const people = rs.reduce((a,r)=>a+(+r.count||0),0);
+  const md = dm.month ? `${dm.month}/${dm.day}` : (e.day || '活动');
+  const wt = [dm.week, dm.clock].filter(Boolean).join(' ');
+  return `<button type="button" class="evt-row" style="--i:${Math.min(idx||0,8)}" onclick="openEvent('${e.id}')">
+    <div class="evt-row-date"><div class="md">${esc(md)}</div><div class="wt">${esc(wt)}</div></div>
+    <div class="evt-row-body">
+      <div class="evt-row-top"><span class="evt-row-host">${esc(e.host)}</span>${isConflict?'<span class="conflict-pill">同日撞期</span>':''}</div>
+      <div class="evt-row-title">${esc(e.title)}</div>
+      <div class="evt-row-meta">${esc(e.place)} · 已确认 ${rs.length} 家 ${people} 人</div>
+    </div>
+    <div class="evt-row-right">${myStatusTag(e.id)}<span class="evt-row-go">进入 ›</span></div>
+  </button>`;
+}
+
+function renderList(){
+  const sorted = db.events.map(e => Object.assign({}, e, { _dm: eventDateMeta(e) }))
+    .sort((a,b) => (a._dm.ymd || '9999').localeCompare(b._dm.ymd || '9999') || (a._dm.clock||'').localeCompare(b._dm.clock||''));
+  const dayMap = {};
+  sorted.forEach(e=>{
+    if(e._dm.ymd){
+      if(!dayMap[e._dm.ymd]) dayMap[e._dm.ymd] = [];
+      dayMap[e._dm.ymd].push(e);
+    }
+  });
+  renderScheduleBoard(sorted, dayMap);
+  const visible = sorted.filter(e=>{
+    if(boardDate) return e._dm.ymd === boardDate;
+    if(boardMonth && boardMonth !== 'all') return e._dm.ym === boardMonth;
+    return true;
+  });
+  document.getElementById('events').innerHTML = visible.length
+    ? visible.map((e, i) => eventRowHtml(e, (dayMap[e._dm.ymd]||[]).length > 1, i)).join('')
+    : '<div class="card muted" style="text-align:center">该时间段暂无活动邀约</div>';
+}
+
+function fillNewEventHostDefaults(hostOrg){
+  const info = ORG_DIR[hostOrg];
+  if(!info) return;
+  document.getElementById('n-leaders').value = info.leaders || '';
+  document.getElementById('n-contact-name').value = info.sg || '';
+  document.getElementById('n-contact-role').value = '秘书长';
+  document.getElementById('n-contact-phone').value = info.sgPhone || '';
+  syncHostCodeFromPhone();
+}
+function syncHostCodeFromPhone(){
+  const p = document.getElementById('n-contact-phone').value.trim();
+  if(/^1[3-9]\d{9}$/.test(p)){
+    document.getElementById('n-hostcode').value = p.slice(-4);
+  }
+}
+
+function openNewView(){
+  if(myOrg && !selHost){
+    selHost = myOrg;
+    const t = document.getElementById('host-picker-text');
+    t.textContent = myOrg; t.classList.remove('ph');
+    fillNewEventHostDefaults(myOrg);
+  }
+  show('view-new');
+}
+
+function switchTab(tab){
+  curTab = tab;
+  document.querySelectorAll('#role-switch button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  syncSlider(document.getElementById('role-switch'));
+  document.getElementById('tab-reg').classList.toggle('hidden', tab!=='reg');
+  document.getElementById('tab-host').classList.toggle('hidden', tab!=='host');
+  playAnim(document.getElementById(tab==='reg'?'tab-reg':'tab-host'), 'panel-anim');
+  if(tab === 'host'){
+    renderHostAuthUI();
+    renderRegs();
+  } else {
+    renderMyConfirmCard();
+    requestAnimationFrame(()=>syncSlider(document.getElementById('f-status'), true));
+  }
+}
+
+function openEvent(id){
+  curEvent = db.events.find(e=>e.id===id);
+  listFilter = '全部';
+  document.querySelectorAll('#list-filter button').forEach(b=>b.classList.toggle('on', b.dataset.f==='全部'));
+  document.getElementById('detail-head').innerHTML = eventCard(curEvent,false);
+  document.getElementById('host-unlock-box').classList.add('hidden');
+  document.getElementById('host-code-input').value = '';
+  if(myOrg){
+    selOrg = myOrg;
+    const t = document.getElementById('org-picker-text');
+    t.textContent = myOrg; t.classList.remove('ph');
+    prefillByOrg(myOrg);
+  } else {
+    selOrg = '';
+    const t = document.getElementById('org-picker-text');
+    t.textContent = '点击选择商协会'; t.classList.add('ph');
+    resetForm();
+  }
+  // 如果当前商协会正是本场主办方，默认进入主办方统计视角；否则进入报名参会视角
+  switchTab(myOrg && myOrg === curEvent.host ? 'host' : 'reg');
+  show('view-detail');
+}
+
+/* 报名参会视角：本会已报名确认卡 */
+function renderHistoryHtml(r){
+  const h = Array.isArray(r.history) ? r.history : [];
+  if(h.length <= 1) return '';
+  // 仅灰显展示此前的历史版本（最新一条已在上方正常高亮展示）
+  const prevs = h.slice(0, -1).reverse();
+  const items = prevs.map((x,idx)=>{
+    const seq = prevs.length - idx;
+    return `<div class="hist-gray-item"><span>${esc(x.time)}（第${seq}次）</span> <span class="hg-txt">${esc(x.summary)}</span></div>`;
+  }).join('');
+  return `<div class="hist-gray-box"><div class="hist-gray-title">历史记录（已灰显，以最新提交为准）</div>${items}</div>`;
+}
+
+function renderMyConfirmCard(){
+  updateSubmitBtnLabel();
+  const wrap = document.getElementById('my-reg-confirm');
+  const formCard = document.getElementById('reg-form-card');
+  if(!curEvent || !selOrg){
+    wrap.classList.add('hidden');
+    formCard.classList.remove('hidden');
+    return;
+  }
+  const exist = regsOf(curEvent.id).find(r=>r.org===selOrg);
+  if(!exist){
+    wrap.classList.add('hidden');
+    formCard.classList.remove('hidden');
+    return;
+  }
+  const incomplete = isIncompleteReg(exist);
+  const cls = exist.status==='参加' ? (incomplete ? 'maybe' : '') : (exist.status==='待定' ? 'maybe' : 'no');
+  const statusText = exist.status==='参加'
+    ? (incomplete ? `⚠ 已报 ${exist.count} 人（待补人员）` : `✓ 已报名（${exist.count} 人）`)
+    : (exist.status==='待定' ? '• 已回复：待定' : (exist.status==='已取消' ? '× 已取消参会' : '× 不参加'));
+  let peopleHtml = '';
+  if(exist.status === '参加'){
+    if(Array.isArray(exist.people) && exist.people.length){
+      peopleHtml = `<div class="confirm-people">${exist.people.map((p,i)=>
+        `<div class="confirm-person"><span class="cp-name">${i+1}. ${esc(p.name)}（${esc(p.role)}）</span><span class="cp-tel">${esc(p.phone||p.contact||'未留电话')}</span></div>`
+      ).join('')}</div>`;
+    } else if(fmtAttendees(exist)){
+      peopleHtml = `<div class="confirm-people"><div class="confirm-person"><span class="cp-name">${esc(fmtAttendees(exist))}</span></div></div>`;
+    }
+  }
+  const editLabel = exist.status === '已取消' ? '重新报名' : (incomplete ? '补全人员' : '修改报名');
+  const canCancel = exist.status === '参加' || exist.status === '待定';
+  wrap.className = 'confirm-card ' + cls;
+  wrap.innerHTML = `
+    <div class="confirm-head">
+      <div class="confirm-status">${statusText}</div>
+    </div>
+    <div class="confirm-org">${esc(exist.org)}</div>
+    ${peopleHtml}
+    ${incomplete ? '<div class="confirm-note" style="color:#856a21">请补全出席人姓名、职务与电话，便于安排座次</div>' : ''}
+    ${exist.changeNote ? `<div class="confirm-note" style="color:#9e3f38;font-weight:500">最新变更：${esc(exist.changeNote)}</div>` : ''}
+    ${exist.note ? `<div class="confirm-note">备注：${esc(exist.note)}</div>` : ''}
+    ${renderHistoryHtml(exist)}
+    <div class="confirm-actions">
+      <button type="button" class="btn-line" onclick="requestOrgAction('edit')">${editLabel}</button>
+      <button type="button" class="btn-line" onclick="openSheet('reg')">换商协会</button>
+    </div>
+    ${canCancel ? `<div class="confirm-cancel-wrap"><button type="button" class="confirm-cancel-link" onclick="requestOrgAction('cancel')">行程有变？取消本次参会</button></div>` : ''}
+    <div id="org-verify-box" class="org-guard-box hidden">
+      <div class="og-tip">为防止误改其他商协会报名，请输入<b>本会出席人</b>或<b>本会秘书长</b>手机号后 4 位：</div>
+      <div class="org-guard-row">
+        <input id="org-verify-input" type="tel" inputmode="numeric" maxlength="4" placeholder="输入手机号后 4 位">
+        <button type="button" onclick="verifyOrgCode()">验证</button>
+      </div>
+    </div>
+    <div id="org-cancel-box" class="org-guard-box hidden">
+      <div class="og-tip">取消后不会删除原记录，将在名单中标明<b>「已取消 · 有变更」</b>并留存以下备注，后续行程有变仍可重新报名：</div>
+      <div class="org-guard-row">
+        <input id="org-cancel-reason" placeholder="填写取消原因（如：临时出差，无法出席）">
+        <button type="button" class="danger" onclick="confirmCancelReg()">确认取消</button>
+      </div>
+    </div>`;
+  wrap.classList.remove('hidden');
+  formCard.classList.add('hidden');
+}
+
+function requestOrgAction(action){
+  pendingGuardAction = action;
+  const vBox = document.getElementById('org-verify-box');
+  const cBox = document.getElementById('org-cancel-box');
+  if(cBox) cBox.classList.add('hidden');
+  // 日常修改/补全直接放行（旧记录自动灰显留痕）；仅极少见的「取消参会」需手机后4位防误操作
+  if(action === 'cancel' && needsOrgVerify(curEvent.id, selOrg)){
+    if(vBox){
+      vBox.classList.remove('hidden');
+      const inp = document.getElementById('org-verify-input');
+      if(inp){ inp.value = ''; inp.focus(); }
+    }
+    return;
+  }
+  runOrgAction(action);
+}
+
+function verifyOrgCode(){
+  const inp = document.getElementById('org-verify-input');
+  const val = inp ? inp.value.trim() : '';
+  const allowed = getOrgAllowedCodes(curEvent.id, selOrg);
+  if(val.length === 4 && allowed.includes(val)){
+    verifiedOrgs[curEvent.id + '|' + selOrg] = true;
+    const vBox = document.getElementById('org-verify-box');
+    if(vBox) vBox.classList.add('hidden');
+    toast('本会身份核验通过');
+    runOrgAction(pendingGuardAction || 'edit');
+  } else {
+    toast('手机号后 4 位不匹配，请核对本会出席人或秘书长号码');
+  }
+}
+
+function runOrgAction(action){
+  if(action === 'cancel'){
+    const cBox = document.getElementById('org-cancel-box');
+    if(cBox){
+      cBox.classList.remove('hidden');
+      const inp = document.getElementById('org-cancel-reason');
+      if(inp){ inp.value = ''; inp.focus(); }
+    }
+  } else {
+    openEditForm();
+  }
+}
+
+async function confirmCancelReg(){
+  const exist = regsOf(curEvent.id).find(r=>r.org===selOrg);
+  if(!exist) return;
+  const reason = (document.getElementById('org-cancel-reason')?.value || '').trim();
+  const prevTxt = exist.status === '参加' ? `原报 ${exist.count} 人` : `原为${exist.status}`;
+  const tNow = nowShort();
+  const history = Array.isArray(exist.history) && exist.history.length
+    ? exist.history.slice()
+    : [{ time:'原登记', action:'首次登记', summary: snapSummary(exist) }];
+  history.push({ time: tNow, action:'取消参会', summary: `已取消（${prevTxt}）${reason ? '，原因：' + reason : ''}` });
+  const changeNote = `${tNow} 取消参会（${prevTxt}）${reason ? '：' + reason : ''}`;
+  const updated = {
+    eventId: curEvent.id,
+    org: selOrg,
+    status: '已取消',
+    count: 0,
+    p1: '', p2: '', attendees: '', people: [],
+    lastPeople: (Array.isArray(exist.people) && exist.people.length) ? exist.people : (exist.lastPeople || []),
+    note: reason || exist.note || '',
+    changeNote,
+    history
+  };
+  try{
+    if(CLOUD && exist.objectId){
+      await api('Reg','PUT',updated,'/'+exist.objectId);
+      await refresh();
+    } else {
+      const i = db.regs.findIndex(r=>r.eventId===curEvent.id && r.org===selOrg);
+      if(i>=0) db.regs[i] = Object.assign({}, db.regs[i], updated);
+      document.getElementById('detail-head').innerHTML = eventCard(curEvent,false);
+      renderRegs();
+    }
+    renderMyConfirmCard();
+    toast('已标记为取消参会，原记录已留痕');
+  }catch(e){ toast('操作失败，请重试'); }
+}
+
+function openEditForm(){
+  const exist = regsOf(curEvent.id).find(r=>r.org===selOrg);
+  if(exist && exist.status === '已取消'){
+    setStatusUI('参加');
+    const restore = Array.isArray(exist.lastPeople) && exist.lastPeople.length ? exist.lastPeople : [];
+    if(restore.length){
+      countVal = Math.max(1, Math.min(10, restore.length));
+      document.getElementById('f-count').textContent = countVal;
+      renderAttendees(restore.map(p=>({
+        name: p.name||'',
+        role: (ROLES.includes(p.role) && p.role!=='其他') ? p.role : (p.role?'其他':''),
+        customRole: (ROLES.includes(p.role) && p.role!=='其他') ? '' : (p.role||''),
+        phone: p.phone||p.contact||''
+      })));
+    }
+  }
+  updateSubmitBtnLabel();
+  document.getElementById('reg-form-card').classList.remove('hidden');
+  document.getElementById('reg-form-card').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* 主办方权限控制 */
+function renderHostAuthUI(){
+  const bar = document.getElementById('host-auth-bar');
+  const txt = document.getElementById('host-auth-txt');
+  const btn = document.getElementById('host-auth-btn');
+  const expBtn = document.getElementById('export-btn');
+  const unlocked = isHostUnlocked();
+  bar.classList.toggle('unlocked', unlocked);
+  if(unlocked){
+    txt.textContent = `✓ 已验证（${curEvent.host}）· 可查看与导出完整电话`;
+    btn.textContent = '恢复脱敏';
+    expBtn.textContent = '导出完整名单';
+  } else {
+    txt.textContent = '非秘书长电话已脱敏，验证主办方查看完整号码';
+    btn.textContent = '主办方验证';
+    expBtn.textContent = '导出名单（脱敏）';
+  }
+}
+
+function toggleHostUnlock(){
+  if(isHostUnlocked()){
+    delete unlockedHosts[curEvent.id];
+    document.getElementById('host-unlock-box').classList.add('hidden');
+    renderHostAuthUI();
+    renderRegs();
+    toast('已切换回脱敏统计视图');
+    return;
+  }
+  const box = document.getElementById('host-unlock-box');
+  box.classList.toggle('hidden');
+  if(!box.classList.contains('hidden')){
+    const inp = document.getElementById('host-code-input');
+    inp.value = '';
+    if(!CLOUD){
+      inp.placeholder = '演示查看码：' + getEventHostCode(curEvent);
+    }
+    inp.focus();
+  }
+}
+
+function verifyHostCode(){
+  const val = document.getElementById('host-code-input').value.trim();
+  const expect = getEventHostCode(curEvent);
+  if(val === expect){
+    unlockedHosts[curEvent.id] = true;
+    document.getElementById('host-unlock-box').classList.add('hidden');
+    renderHostAuthUI();
+    renderRegs();
+    toast('主办方验证通过，已解锁完整电话');
+  } else {
+    toast('查看码不正确，请核对后重试');
+  }
+}
+
+function setStatusUI(st){
+  curStatus = st;
+  document.querySelectorAll('#f-status button').forEach(x=>x.classList.toggle('on', x.dataset.v===st));
+  syncSlider(document.getElementById('f-status'));
+  document.getElementById('f-join').style.display = st==='参加' ? '' : 'none';
+}
+
+function getOrgBaseMembers(org){
+  const saved = orgProfiles[org];
+  if(saved && Array.isArray(saved.members) && saved.members.length){
+    return saved.members.map(m=>Object.assign({}, m));
+  }
+  const info = ORG_DIR[org] || {};
+  return [
+    { role:'会长', customRole:'', name: info.pres || '', phone: info.presPhone || '', autoAttend: true, core: true },
+    { role:'秘书长', customRole:'', name: info.sg || '', phone: info.sgPhone || '', autoAttend: true, core: true },
+    { role:'党委书记', customRole:'', name: '', phone: '', autoAttend: false, core: true }
+  ];
+}
+
+function defaultPeopleForOrg(org){
+  const saved = orgProfiles[org];
+  if(saved && Array.isArray(saved.members) && saved.members.length){
+    const picked = saved.members.filter(m => m.autoAttend && String(m.name||'').trim());
+    if(picked.length){
+      return picked.map(m=>{
+        const isStd = ROLES.includes(m.role) && m.role !== '其他';
+        return { name: m.name, role: isStd ? m.role : '其他', customRole: isStd ? '' : (m.customRole || m.role || ''), phone: m.phone || '' };
+      });
+    }
+  }
+  const info = ORG_DIR[org];
+  if(!info) return [];
+  const arr = [];
+  if(info.pres) arr.push({ name: info.pres, role: '会长', customRole: '', phone: info.presPhone || '' });
+  if(info.sg) arr.push({ name: info.sg, role: '秘书长', customRole: '', phone: info.sgPhone || '' });
+  return arr;
+}
+
+function mergeWithOrgDefaults(org, preset, targetCount){
+  const defs = defaultPeopleForOrg(org);
+  const out = preset.slice();
+  if(!defs.length) return out;
+  for(const d of defs){
+    if(out.length >= targetCount) break;
+    const exists = out.some(x => (x.name && x.name === d.name) || (x.role && x.role === d.role));
+    if(!exists) out.push(Object.assign({}, d));
+  }
+  return out;
+}
+
+function resetForm(org){
+  setStatusUI('参加');
+  const defs = defaultPeopleForOrg(org || selOrg);
+  countVal = defs.length ? Math.max(1, Math.min(10, defs.length)) : 2;
+  document.getElementById('f-count').textContent = countVal;
+  renderAttendees(defs);
+  document.getElementById('f-note').value = '';
+}
+
+/* 商协会基础信息维护页 */
+function openOrgProfile(targetOrg, returnTo){
+  profileReturnTo = returnTo || 'list';
+  const backBtn = document.getElementById('profile-back-btn');
+  if(backBtn) backBtn.textContent = profileReturnTo === 'detail' ? '← 返回报名' : '← 返回列表';
+  const saveBtn = document.getElementById('profile-save-btn');
+  if(saveBtn) saveBtn.textContent = profileReturnTo === 'detail' ? '保存并返回报名' : '保存并返回';
+  const org = targetOrg || myOrg || selOrg;
+  if(!org){
+    openSheet('profile');
+    return;
+  }
+  profileOrg = org;
+  const t = document.getElementById('profile-org-text');
+  t.textContent = org; t.classList.remove('ph');
+  renderProfileMembers(getOrgBaseMembers(org));
+  show('view-org-profile');
+}
+function closeOrgProfile(){
+  if(profileReturnTo === 'detail' && curEvent){
+    show('view-detail');
+  } else {
+    show('view-list');
+  }
+}
+function getProfileMemberInputs(){
+  const list = [];
+  document.querySelectorAll('#profile-members-box .person-box').forEach(box=>{
+    const role = box.querySelector('.pm-role').value;
+    list.push({
+      role,
+      customRole: box.querySelector('.pm-custom').value.trim(),
+      name: box.querySelector('.pm-name').value.trim(),
+      phone: box.querySelector('.pm-phone').value.trim(),
+      autoAttend: box.querySelector('.pm-auto').checked,
+      core: box.dataset.core === '1'
+    });
+  });
+  return list;
+}
+function renderProfileMembers(list){
+  const box = document.getElementById('profile-members-box');
+  box.innerHTML = list.map((m,i)=>{
+    const isOther = m.role === '其他';
+    const titleTag = i===0 ? '核心职务 · 会长' : (i===1 ? '核心职务 · 秘书长（公开用于会务联系）' : (i===2 ? '核心职务 · 党支部书记（按需填写）' : `常驻负责人 ${i+1}`));
+    return `<div class="person-box" data-core="${m.core?'1':'0'}">
+      <div class="person-head">${titleTag}</div>
+      <div class="person-grid">
+        <div class="col-name">
+          <label>姓名</label>
+          <input class="pm-name" value="${esc(m.name)}" placeholder="请输入姓名">
+        </div>
+        <div class="col-role">
+          <label>职务</label>
+          <select class="pm-role" onchange="onProfileRoleChange(this)">
+            ${ROLES.map(r=>`<option value="${r}" ${m.role===r?'selected':''}>${r==='党委书记'?'党支部书记 / 党委书记':r}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="person-custom ${isOther?'':'hidden'}">
+        <label>具体职务</label>
+        <input class="pm-custom" value="${esc(m.customRole||'')}" placeholder="如：常务副会长、副秘书长">
+      </div>
+      <div class="person-phone-wrap">
+        <label>联系电话</label>
+        <input class="pm-phone" type="tel" inputmode="numeric" maxlength="11" value="${esc(m.phone||'')}" placeholder="请输入 11 位手机号">
+      </div>
+      <div class="profile-check">
+        <label><input type="checkbox" class="pm-auto" ${m.autoAttend?'checked':''}> 报名时默认带出此人</label>
+        ${m.core ? '' : `<button type="button" class="profile-rm" onclick="removeProfileMember(${i})">移除</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+function onProfileRoleChange(sel){
+  const customWrap = sel.closest('.person-box').querySelector('.person-custom');
+  customWrap.classList.toggle('hidden', sel.value !== '其他');
+}
+function addProfileMember(){
+  const cur = getProfileMemberInputs();
+  cur.push({ role:'执行会长', customRole:'', name:'', phone:'', autoAttend:true, core:false });
+  renderProfileMembers(cur);
+}
+function removeProfileMember(idx){
+  const cur = getProfileMemberInputs();
+  cur.splice(idx, 1);
+  renderProfileMembers(cur);
+}
+async function saveOrgProfile(){
+  if(!profileOrg){ toast('请先选择商协会'); openSheet('profile'); return; }
+  const rows = getProfileMemberInputs();
+  for(const r of rows){
+    if(r.phone && !/^1[3-9]\d{9}$/.test(r.phone)){
+      toast((r.name || r.role) + ' 的手机号格式有误，请填 11 位手机号');
+      return;
+    }
+  }
+  const clean = rows.filter(r => r.core || r.name || r.phone);
+  const prof = { org: profileOrg, members: clean, updatedAt: nowShort() };
+  orgProfiles[profileOrg] = prof;
+  applyOrgProfileToDir(profileOrg, prof);
+  try { localStorage.setItem(LS_PROFILE_KEY, JSON.stringify(orgProfiles)); } catch(e){}
+  if(CLOUD){
+    try{
+      const q = '?where=' + encodeURIComponent(JSON.stringify({ org: profileOrg }));
+      const res = await api('OrgProfile', 'GET', null, q);
+      if(res.results && res.results.length){
+        await api('OrgProfile', 'PUT', prof, '/' + res.results[0].objectId);
+      } else {
+        await api('OrgProfile', 'POST', prof);
+      }
+    }catch(e){}
+  }
+  myOrg = profileOrg;
+  try { localStorage.setItem(LS_ORG_KEY, myOrg); } catch(e){}
+  updateMyOrgBar();
+  if(selOrg === profileOrg && curEvent){
+    prefillByOrg(profileOrg);
+  }
+  toast(profileReturnTo === 'detail' ? '本会信息已更新并同步到报名表单' : '本会信息已确认，点下方活动即可一键报名');
+  closeOrgProfile();
+}
+
+function parseAttendeeStr(str){
+  const items = String(str||'').split('、').map(s=>s.trim()).filter(Boolean);
+  return items.map(item=>{
+    const parts = item.split(/\s+/);
+    const name = parts[0] || '';
+    const roleRaw = parts.slice(1).join(' ');
+    if(!roleRaw) return { name, role:'', customRole:'', phone:'' };
+    if(ROLES.includes(roleRaw) && roleRaw !== '其他') return { name, role:roleRaw, customRole:'', phone:'' };
+    return { name, role:'其他', customRole:roleRaw, phone:'' };
+  });
+}
+
+function prefillByOrg(org){
+  if(!curEvent) return;
+  const exist = regsOf(curEvent.id).find(r=>r.org===org);
+  if(!exist){
+    resetForm(org);
+    return;
+  }
+  setStatusUI(exist.status || '参加');
+  countVal = exist.status === '参加' ? Math.max(1, Math.min(10, +exist.count || 2)) : 2;
+  document.getElementById('f-count').textContent = countVal;
+  let preset = [];
+  if(Array.isArray(exist.people) && exist.people.length){
+    preset = exist.people.map(p=>{
+      const isStd = ROLES.includes(p.role) && p.role !== '其他';
+      return {
+        name: p.name || '',
+        role: isStd ? p.role : (p.role ? '其他' : ''),
+        customRole: isStd ? '' : (p.role || ''),
+        phone: p.phone || p.contact || ''
+      };
+    });
+  } else {
+    preset = parseAttendeeStr(fmtAttendees(exist));
+  }
+  if(preset.length < countVal){
+    preset = mergeWithOrgDefaults(org, preset, countVal);
+  }
+  renderAttendees(preset);
+  document.getElementById('f-note').value = exist.note || '';
+}
+
+function fmtAttendees(r){
+  if(Array.isArray(r.people) && r.people.length){
+    return r.people.map(p=>`${p.name} ${p.role}`).join('、');
+  }
+  if(r.attendees) return r.attendees;
+  return [r.p1,r.p2].filter(Boolean).join('、');
+}
+
+function isPublicPhoneRole(role){
+  return String(role||'').trim() === '秘书长';
+}
+
+function fmtAttendeesWithPhone(r, full){
+  if(Array.isArray(r.people) && r.people.length){
+    return r.people.map(p=>{
+      const raw = p.phone || p.contact || '';
+      const showFull = full || isPublicPhoneRole(p.role);
+      const shown = showFull ? raw : maskPhone(raw);
+      return `${p.name} ${p.role}${shown?'（'+shown+'）':''}`;
+    }).join('；');
+  }
+  return fmtAttendees(r);
+}
+
+function isIncompleteReg(r){
+  if(r.status !== '参加') return false;
+  const cnt = +r.count || 0;
+  if(!Array.isArray(r.people) || r.people.length < cnt) return true;
+  return r.people.some(p => !String(p.name||'').trim() || !String(p.role||'').trim() || !String(p.phone||p.contact||'').trim());
+}
+
+function renderRegs(){
+  const all = regsOf(curEvent.id);
+  const joined = all.filter(r=>r.status==='参加');
+  const people = joined.reduce((a,r)=>a+(+r.count||0),0);
+  const incompleteCnt = joined.filter(isIncompleteReg).length;
+  const changedCnt = all.filter(r=>changeCountOf(r) > 0).length;
+  const unlocked = isHostUnlocked();
+  document.getElementById('list-title').textContent = `已登记名单 · ${joined.length} 家 ${people} 人`;
+  const incBtn = document.getElementById('filter-incomplete-btn');
+  if(incBtn) incBtn.textContent = incompleteCnt ? `待补全人员 (${incompleteCnt})` : '待补全人员';
+  const chgBtn = document.getElementById('filter-changed-btn');
+  if(chgBtn) chgBtn.textContent = changedCnt ? `有变更 (${changedCnt})` : '有变更';
+
+  const rs = listFilter === '全部' ? all
+    : (listFilter === '待补全' ? joined.filter(isIncompleteReg)
+    : (listFilter === '有变更' ? all.filter(r=>changeCountOf(r) > 0)
+    : (listFilter === '不参加' ? all.filter(r=>r.status==='不参加' || r.status==='已取消')
+    : all.filter(r=>r.status===listFilter))));
+  document.getElementById('reg-list').innerHTML = rs.length ? rs.map((r,i)=>{
+    let whoHtml = '';
+    if(Array.isArray(r.people) && r.people.length){
+      whoHtml = r.people.map(p=>{
+        const raw = p.phone || p.contact || '';
+        const showFull = unlocked || isPublicPhoneRole(p.role);
+        let telHtml = '';
+        if(raw){
+          telHtml = showFull
+            ? ` <a class="tel-link" href="tel:${esc(raw)}">· ${esc(raw)}</a>`
+            : ` <span class="tel">· ${esc(maskPhone(raw))}</span>`;
+        }
+        return `<div class="who">${esc(p.name)} ${esc(p.role)}${telHtml}</div>`;
+      }).join('');
+    } else {
+      const names = fmtAttendees(r);
+      if(names) whoHtml = `<div class="who">${esc(names)}</div>`;
+    }
+    const needTip = isIncompleteReg(r) ? '<div class="sub" style="color:#a06b1e">⚠ 仅报了人数，待补全每位出席人姓名、职务与电话</div>' : '';
+    const chgCnt = changeCountOf(r);
+    const changeTag = chgCnt > 0 ? `<span class="change-tag">${chgCnt > 1 ? '已变更 ' + chgCnt + ' 次' : '有变更'}</span>` : '';
+    const changeLine = r.changeNote ? `<div class="sub" style="color:#9e3f38">变更：${esc(r.changeNote)}</div>` : '';
+    const histHtml = renderHistoryHtml(r);
+    const badge = r.status==='参加' ? `<span class="badge">${r.count} 人</span>`
+      : r.status==='待定' ? '<span class="badge maybe">待定</span>'
+      : r.status==='已取消' ? '<span class="badge no">已取消</span>' : '<span class="badge no">不参加</span>';
+    return `<li><span class="idx">${i+1}</span><div class="info"><div class="org">${esc(r.org)}${changeTag}</div>${whoHtml}${needTip}${changeLine}${r.note?'<div class="sub">备注：'+esc(r.note)+'</div>':''}${histHtml}</div>${badge}</li>`;
+  }).join('') : '<li class="muted">当前筛选下暂无登记记录</li>';
+
+  const replied = new Set(all.map(r=>r.org));
+  const pending = ORGS.filter(o=>!replied.has(o) && o!==curEvent.host);
+  document.getElementById('pending-title').textContent = `尚未回复的商协会（${pending.length} 家）`;
+  document.getElementById('pending-list').innerHTML = pending.map(o=>`<span>${esc(o)}</span>`).join('');
+}
+
+/* 选择与新建商协会弹层 */
+let sheetCreateOpen = false;
+function openSheet(target){
+  sheetTarget = target;
+  sheetCreateOpen = false;
+  document.getElementById('sheet-q').value = '';
+  renderSheet();
+  document.getElementById('sheet-mask').classList.add('show');
+  document.getElementById('sheet').classList.add('show');
+}
+function closeSheet(){
+  sheetCreateOpen = false;
+  document.getElementById('sheet-mask').classList.remove('show');
+  document.getElementById('sheet').classList.remove('show');
+}
+function toggleSheetCreate(){
+  sheetCreateOpen = true;
+  renderSheet();
+  const inp = document.getElementById('sheet-new-org');
+  if(inp) inp.focus();
+}
+function createCustomOrg(rawName){
+  const name = String(rawName != null ? rawName : (document.getElementById('sheet-new-org')||{}).value || '').trim();
+  if(name.length < 2){ toast('请输入完整的商协会名称'); return; }
+  if(!ORGS.includes(name)){
+    ORGS.push(name);
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_CUSTOM_ORGS_KEY) || '[]');
+      if(Array.isArray(saved) && !saved.includes(name)){
+        saved.push(name);
+        localStorage.setItem(LS_CUSTOM_ORGS_KEY, JSON.stringify(saved));
+      }
+    } catch(e){}
+  }
+  const wasMy = (sheetTarget === 'my');
+  pickOrg(name);
+  if(wasMy) openOrgProfile(name, 'list');
+  toast('已建立：' + name);
+}
+function renderSheet(){
+  const q = document.getElementById('sheet-q').value.trim();
+  const cur = sheetTarget==='reg' ? selOrg : (sheetTarget==='my' ? myOrg : (sheetTarget==='profile' ? profileOrg : selHost));
+  const matched = ORGS.filter(o=>!q||o.indexOf(q)>=0);
+  const exact = q && ORGS.includes(q);
+  let createHtml = '';
+  if(q && !exact){
+    createHtml = `<button type="button" class="sheet-create-btn" onclick="createCustomOrg(document.getElementById('sheet-q').value)"><span>＋ 建立新商协会：「${esc(q)}」</span><span class="sc-go">立即建立 ›</span></button>`;
+  } else if(!q){
+    createHtml = sheetCreateOpen
+      ? `<div class="sheet-create-box"><input id="sheet-new-org" placeholder="输入新商协会全称（如：淄博某某商会）" onkeydown="if(event.key==='Enter')createCustomOrg()"><button type="button" onclick="createCustomOrg()">建立</button></div>`
+      : `<button type="button" class="sheet-create-btn" onclick="toggleSheetCreate()"><span>＋ 通讯录里没有？建立新商协会</span><span class="sc-go">新建 ›</span></button>`;
+  }
+  const listHtml = matched.map(o=>`<button type="button" class="${o===cur?'sel':''}" onclick="pickOrg('${o.replace(/'/g,"\\'")}')"><span>${esc(o)}</span><span class="tick">✓</span></button>`).join('');
+  document.getElementById('sheet-list').innerHTML = createHtml + (listHtml || '<div class="muted" style="padding:14px;text-align:center">通讯录暂无匹配项，可直接点上方新建</div>');
+}
+function pickOrg(o){
+  if(sheetTarget==='my'){
+    myOrg = o;
+    try { localStorage.setItem(LS_ORG_KEY, o); } catch(e){}
+    updateMyOrgBar();
+    renderList();
+    toast('已设为：' + o);
+  } else if(sheetTarget==='reg'){
+    selOrg = o;
+    myOrg = o;
+    try { localStorage.setItem(LS_ORG_KEY, o); } catch(e){}
+    updateMyOrgBar();
+    const t = document.getElementById('org-picker-text');
+    t.textContent = o; t.classList.remove('ph');
+    prefillByOrg(o);
+    renderMyConfirmCard();
+  } else if(sheetTarget==='profile'){
+    profileOrg = o;
+    if(!myOrg){
+      myOrg = o;
+      try { localStorage.setItem(LS_ORG_KEY, o); } catch(e){}
+      updateMyOrgBar();
+    }
+    const t = document.getElementById('profile-org-text');
+    t.textContent = o; t.classList.remove('ph');
+    renderProfileMembers(getOrgBaseMembers(o));
+    show('view-org-profile');
+  } else {
+    selHost = o;
+    const t = document.getElementById('host-picker-text');
+    t.textContent = o; t.classList.remove('ph');
+    fillNewEventHostDefaults(o);
+  }
+  closeSheet();
+}
+
+function getAttendeeInputs(){
+  const list = [];
+  document.querySelectorAll('#attendees-box .person-box').forEach(box=>{
+    list.push({
+      name: box.querySelector('.p-name').value,
+      role: box.querySelector('.p-role').value,
+      customRole: box.querySelector('.p-custom').value,
+      phone: box.querySelector('.p-phone').value
+    });
+  });
+  return list;
+}
+function renderAttendees(preset){
+  let prev = preset !== undefined ? preset : getAttendeeInputs();
+  if(preset === undefined && selOrg && prev.length < countVal){
+    prev = mergeWithOrgDefaults(selOrg, prev, countVal);
+  }
+  const tip = document.getElementById('prefill-tip');
+  if(tip) tip.classList.toggle('hidden', !(selOrg && ORG_DIR[selOrg]));
+  const box = document.getElementById('attendees-box');
+  let html = '';
+  for(let i=0; i<countVal; i++){
+    const defRole = i === 0 ? '会长' : (i === 1 ? '秘书长' : '');
+    const cur = prev[i] || { name:'', role:defRole, customRole:'', phone:'' };
+    if(!cur.role && !cur.name && !cur.phone && defRole) cur.role = defRole;
+    const isOther = cur.role === '其他';
+    html += `<div class="person-box">
+      <div class="person-head">出席人${CN_NUM[i]||(i+1)}</div>
+      <div class="person-grid">
+        <div class="col-name">
+          <label>姓名<span class="req">*</span></label>
+          <input class="p-name" value="${esc(cur.name)}" placeholder="请输入姓名">
+        </div>
+        <div class="col-role">
+          <label>职务<span class="req">*</span></label>
+          <select class="p-role ${cur.role?'':'empty'}" onchange="onRoleChange(this)">
+            <option value="" disabled ${cur.role?'':'selected'}>请选择职务</option>
+            ${ROLES.map(r=>`<option value="${r}" ${cur.role===r?'selected':''}>${r}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="person-custom ${isOther?'':'hidden'}">
+        <label>具体职务<span class="req">*</span></label>
+        <input class="p-custom" value="${esc(cur.customRole)}" placeholder="如：常务副会长、监事长、副秘书长">
+      </div>
+      <div class="person-phone-wrap">
+        <label>电话（用于通知与安排座次，仅主办方可见完整号码）<span class="req">*</span></label>
+        <input class="p-phone" type="tel" inputmode="numeric" maxlength="11" value="${esc(cur.phone)}" placeholder="请输入 11 位手机号">
+      </div>
+    </div>`;
+  }
+  box.innerHTML = html;
+}
+function onRoleChange(sel){
+  sel.classList.toggle('empty', !sel.value);
+  const customWrap = sel.closest('.person-box').querySelector('.person-custom');
+  const isOther = sel.value === '其他';
+  customWrap.classList.toggle('hidden', !isOther);
+  if(isOther) customWrap.querySelector('.p-custom').focus();
+}
+
+document.querySelectorAll('#f-status button').forEach(b=>b.onclick=()=>setStatusUI(b.dataset.v));
+document.querySelectorAll('#list-filter button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#list-filter button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  listFilter = b.dataset.f;
+  renderRegs();
+});
+
+function stepCount(d){
+  countVal = Math.min(10, Math.max(1, countVal + d));
+  const el = document.getElementById('f-count');
+  el.textContent = countVal;
+  playAnim(el, 'num-pop');
+  renderAttendees();
+}
+
+async function submitReg(){
+  if(!selOrg){ toast('请先选择贵商协会'); openSheet('reg'); return; }
+  let attendeePairs = [], peopleArr = [];
+  if(curStatus === '参加'){
+    const rows = getAttendeeInputs();
+    for(let i=0; i<rows.length; i++){
+      const label = '出席人' + (CN_NUM[i]||(i+1));
+      const name = rows[i].name.trim();
+      const role = rows[i].role;
+      const custom = rows[i].customRole.trim();
+      const phone = rows[i].phone.trim();
+      if(!name){ toast('请填写' + label + '的姓名'); return; }
+      if(!role){ toast('请选择' + label + '的职务'); return; }
+      if(role === '其他' && !custom){ toast('请填写' + label + '的具体职务'); return; }
+      if(!phone){ toast('请填写' + label + '的电话'); return; }
+      if(!/^1[3-9]\d{9}$/.test(phone)){
+        toast(label + '的电话格式有误，请填 11 位手机号'); return;
+      }
+      const finalRole = role === '其他' ? custom : role;
+      attendeePairs.push(name + ' ' + finalRole);
+      peopleArr.push({ name, role: finalRole, phone });
+    }
+  }
+  const prev = db.regs.find(r=>r.eventId===curEvent.id && r.org===selOrg);
+  const newCount = curStatus==='参加' ? countVal : 0;
+  const newNote = document.getElementById('f-note').value.trim();
+  const tNow = nowShort();
+  const nextSnap = { status: curStatus, count: newCount, people: peopleArr, attendees: attendeePairs.join('、'), note: newNote };
+  let history = prev
+    ? (Array.isArray(prev.history) && prev.history.length ? prev.history.slice() : [{ time:'原登记', action:'首次登记', summary: snapSummary(prev) }])
+    : [{ time: tNow, action:'首次登记', summary: snapSummary(nextSnap) }];
+  let changeNote = prev ? (prev.changeNote || '') : '';
+  if(prev){
+    const diffs = [];
+    if(prev.status !== curStatus) diffs.push(`状态 ${prev.status}→${curStatus}`);
+    if((+prev.count||0) !== newCount) diffs.push(`人数 ${prev.count||0}人→${newCount}人`);
+    if(fmtAttendees(prev) !== attendeePairs.join('、')) diffs.push(isIncompleteReg(prev) ? '已补全出席人' : '人员/职务有调整');
+    if(diffs.length){
+      const act = prev.status === '已取消' && curStatus === '参加' ? '恢复参会' : (isIncompleteReg(prev) && curStatus === '参加' && !diffs.some(d=>d.startsWith('人数')) ? '补全人员' : '信息变更');
+      history.push({ time: tNow, action: act, summary: snapSummary(nextSnap) });
+      changeNote = `${tNow} ${diffs.join('；')}`;
+    }
+  }
+  const reg = { eventId: curEvent.id, org: selOrg, status: curStatus,
+    count: newCount,
+    p1: attendeePairs[0] || '',
+    p2: attendeePairs[1] || '',
+    attendees: attendeePairs.join('、'),
+    people: peopleArr,
+    lastPeople: peopleArr.length ? peopleArr : (prev && prev.lastPeople ? prev.lastPeople : []),
+    note: newNote,
+    changeNote,
+    history };
+  try{
+    if(CLOUD){
+      if(prev && prev.objectId) await api('Reg','PUT',reg,'/'+prev.objectId);
+      else await api('Reg','POST',reg);
+      await refresh();
+    } else {
+      const i = db.regs.findIndex(r=>r.eventId===curEvent.id && r.org===selOrg);
+      if(i>=0) db.regs[i]=reg; else db.regs.push(reg);
+      document.getElementById('detail-head').innerHTML = eventCard(curEvent,false);
+      renderRegs();
+    }
+    verifiedOrgs[curEvent.id + '|' + selOrg] = true;
+    renderMyConfirmCard();
+    window.scrollTo({top:0, behavior:'smooth'});
+    toast(prev ? (selOrg + ' 已更新为最新报名（原记录已留痕）') : (selOrg + ' 已登记成功'));
+  }catch(e){ toast('提交失败，请重试'); }
+}
+
+async function createEvent(){
+  const title = document.getElementById('n-title').value.trim();
+  const time = document.getElementById('n-time').value.trim();
+  const place = document.getElementById('n-place').value.trim();
+  const leaders = document.getElementById('n-leaders').value.trim();
+  const contactName = document.getElementById('n-contact-name').value.trim();
+  const contactRole = document.getElementById('n-contact-role').value.trim() || '秘书长';
+  const contactPhone = document.getElementById('n-contact-phone').value.trim();
+  const email = document.getElementById('n-email').value.trim();
+  const hostCode = document.getElementById('n-hostcode').value.trim();
+  if(!selHost){ toast('请选择主办商协会'); openSheet('host'); return; }
+  if(!title){ toast('请填写活动名称'); return; }
+  if(!time){ toast('请填写活动日期与时间'); return; }
+  if(!place){ toast('请填写活动地点'); return; }
+  if(!leaders){ toast('请填写主办主要负责人姓名与职务'); return; }
+  if(!contactName){ toast('请填写活动主要联系人姓名'); return; }
+  if(!/^1[3-9]\d{9}$/.test(contactPhone)){ toast('请填写正确的联系人 11 位手机号'); return; }
+  if(!hostCode || hostCode.length < 4){ toast('请设置至少 4 位主办方查看码'); return; }
+  const contact = `${contactName}（${contactRole}）${contactPhone}`;
+  const dp = parseDateParts(time);
+  const ev = { host: selHost, title, time, place, leaders, contactName, contactRole, contactPhone, contact, email, hostCode, mon:dp.mon, day:dp.day, week:dp.week };
+  try{
+    if(CLOUD){ await api('Event','POST',ev); await refresh(); }
+    else { ev.id = 'e'+Date.now(); db.events.unshift(ev); }
+    document.getElementById('n-title').value = '';
+    document.getElementById('n-time').value = '';
+    document.getElementById('n-place').value = '';
+    document.getElementById('n-leaders').value = '';
+    document.getElementById('n-contact-name').value = '';
+    document.getElementById('n-contact-phone').value = '';
+    document.getElementById('n-email').value = '';
+    document.getElementById('n-hostcode').value = '';
+    toast('邀约已发布，主办方查看码：' + hostCode); show('view-list');
+  }catch(e){ toast('发布失败，请重试'); }
+}
+
+function copyEventBrief(){
+  const leaders = curEvent.leaders || (ORG_DIR[curEvent.host] ? ORG_DIR[curEvent.host].leaders : '');
+  const text = `【${curEvent.host} · ${curEvent.title}】\n时间：${curEvent.time}\n地点：${curEvent.place}${leaders?'\n主办：'+leaders:''}${curEvent.contact?'\n联系：'+curEvent.contact:''}${curEvent.email?'\n邮箱：'+curEvent.email:''}`;
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast('已复制活动会务信息'));
+  else prompt('复制下面文本：', text);
+}
+
+function copyRemindText(){
+  const inc = regsOf(curEvent.id).filter(isIncompleteReg);
+  if(!inc.length){ toast('所有已报名商协会均已补全人员信息'); return; }
+  const text = [
+    `各位秘书长好，【${curEvent.host} · ${curEvent.title}】会务组正在统计具体参会人员与安排座次，以下已接龙的商协会烦请点开登记链接补全出席人姓名、职务与电话（电话仅主办方可见）：`,
+    '',
+    ...inc.map((r,i)=>`${i+1}. ${r.org}（已报${r.count}人）`),
+    '',
+    '辛苦各位秘书长，感谢支持！'
+  ].join('\n');
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast(`已复制提醒文本（共 ${inc.length} 家待补全）`));
+  else prompt('复制下面文本：', text);
+}
+
+function copyText(){
+  const rs = regsOf(curEvent.id).filter(r=>r.status==='参加');
+  const people = rs.reduce((a,r)=>a+(+r.count||0),0);
+  const text = [`【${curEvent.host} · ${curEvent.title}】`,`时间：${curEvent.time}`,`地点：${curEvent.place}`,'','接龙报名：',
+    ...rs.map((r,i)=>{
+      const names = fmtAttendees(r);
+      return `${i+1}. ${r.org} ${r.count}人${names?'（'+names+'）':''}`;
+    }),
+    '',`共 ${rs.length} 家、${people} 人`].join('\n');
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast('已复制，可粘贴回微信群'));
+  else prompt('复制下面文本：', text);
+}
+
+function exportCsv(){
+  const unlocked = isHostUnlocked();
+  const rows = [['商协会','回复','人数','出席人员（姓名与职务）', unlocked ? '出席人完整电话' : '出席人电话（脱敏）', '变更次数', '最新变更记录', '备注'],
+    ...regsOf(curEvent.id).map(r=>[r.org,r.status,r.count,fmtAttendees(r),fmtAttendeesWithPhone(r, unlocked),changeCountOf(r),r.changeNote||'',r.note])];
+  const csv = '\uFEFF' + rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = curEvent.host + '-' + curEvent.title + (unlocked?'-完整名单.csv':'-统计名单.csv');
+  a.click();
+}
+
+window.addEventListener('resize', ()=>syncAllSliders(true));
+renderAttendees([]);
+refresh();
+</script>
+</body>
+</html>
