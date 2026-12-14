@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>来捧场 · PopIn</title>
+<title>淄博商协会活动工具箱 · EventKit</title>
+<meta name="description" content="淄博商协会活动工具箱 EventKit：活动排期、邀约通知、报名登记、签到统计与名册导出，微信内打开即用。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='22' width='52' height='36' rx='7' fill='%230f243a'/%3E%3Cpath d='M22 22v-4a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v4h-6v-3a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3z' fill='%23c7a05d'/%3E%3Crect x='6' y='36' width='52' height='3' fill='%23c7a05d'/%3E%3Crect x='27' y='32' width='10' height='10' rx='2.5' fill='%23f5f5f7'/%3E%3Crect x='30.5' y='35.5' width='3' height='3' rx='1' fill='%230f243a'/%3E%3C/svg%3E">
 <style>
   :root{
     --ink:#1d1d1f;
@@ -107,28 +109,30 @@
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   }
   .brand-logo{
-    display:inline-flex;align-items:baseline;gap:8px;margin:7px 0 3px;
+    display:inline-flex;align-items:center;gap:10px;margin:7px 0 3px;
     position:relative;
   }
+  .brand-mark{
+    flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center;
+    border-radius:11px;
+    background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 100%);
+    border:1px solid rgba(229,200,145,.55);
+    box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .brand-mark svg{width:26px;height:26px;display:block}
+  .brand-text{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
   header h1.wordmark{
     font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",Georgia,serif;
-    font-size:28px;font-weight:900;line-height:1.1;letter-spacing:.08em;
-    margin:0;position:relative;display:inline-flex;align-items:baseline;gap:1px;
+    font-size:21px;font-weight:900;line-height:1.12;letter-spacing:.04em;
+    margin:0;position:relative;white-space:nowrap;
     background:linear-gradient(180deg,#ffffff 0%,#f7f0e2 52%,#d6b370 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 2px 10px rgba(0,0,0,.34));
   }
-  header h1.wordmark .wm-sm{font-size:23px;font-weight:700;opacity:.92}
-  header h1.wordmark::after{
-    content:"";position:absolute;left:1px;right:4px;bottom:-3px;height:2px;border-radius:2px;
-    background:linear-gradient(90deg,rgba(229,200,145,.88) 0%,rgba(229,200,145,.18) 72%,transparent 100%);
-  }
   .brand-en{
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
-    font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-    color:rgba(229,200,145,.92);padding:2px 6px;border-radius:5px;
-    border:1px solid rgba(229,200,145,.36);background:rgba(229,200,145,.08);
-    transform:translateY(-2px);
+    font-size:9.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
+    color:rgba(229,200,145,.92);
   }
   header p{
     font-size:12px;color:rgba(245,245,247,.7);letter-spacing:.03em;font-weight:400;margin-top:4px;
@@ -178,6 +182,51 @@
   .list-step-head{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
     margin:6px 2px 12px;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.015em;
+  }
+  .toolbox-nav{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:2px 0 14px;
+  }
+  .toolbox-item{
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    padding:11px 2px 9px;border-radius:14px;text-align:center;
+    background:var(--card);border:1px solid var(--line);
+    box-shadow:var(--shadow-xs);
+    transition:transform .16s var(--ease),background-color .16s var(--ease),border-color .16s var(--ease),box-shadow .18s var(--ease);
+  }
+  .toolbox-item:active{transform:scale(.95)}
+  .toolbox-item .tb-ico{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    background:linear-gradient(180deg,#fdfaf3 0%,#f3ead6 100%);
+    border:1px solid rgba(199,160,93,.30);color:var(--navy);
+  }
+  .toolbox-item .tb-ico svg{width:19px;height:19px}
+  .toolbox-item .tb-name{font-size:12px;font-weight:600;color:var(--ink);line-height:1.2}
+  .toolbox-item .tb-sub{font-size:10px;color:var(--faint);line-height:1.2}
+  .toolbox-item.active{
+    border-color:rgba(199,160,93,.55);
+    background:linear-gradient(180deg,#fffcf5 0%,#ffffff 100%);
+    box-shadow:var(--shadow-sm);
+  }
+  .toolbox-item.active .tb-ico{background:var(--navy);color:#e5c891;border-color:var(--navy)}
+  .toolbox-item.soon{opacity:.72}
+  .toolbox-intro{
+    background:linear-gradient(180deg,rgba(255,252,245,.96) 0%,#ffffff 100%);
+    border:1px solid rgba(199,160,93,.38);border-radius:var(--radius-lg);
+    padding:15px 16px 14px;margin-bottom:14px;
+    box-shadow:0 8px 24px -6px rgba(158,119,56,.10),0 1px 2px rgba(15,23,42,.04);
+  }
+  .toolbox-intro h2{font-size:16px;font-weight:700;color:var(--ink);line-height:1.4;letter-spacing:-.01em}
+  .toolbox-intro .tb-en{font-size:10px;font-weight:700;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-top:2px}
+  .toolbox-intro p{font-size:13.5px;color:var(--ink-soft);line-height:1.68;margin-top:8px}
+  .toolbox-intro p b{color:var(--ink);font-weight:600}
+  .evt-intro{
+    margin-top:10px;padding:10px 12px;background:var(--soft);
+    border:1px solid var(--line);border-radius:var(--radius-sm);
+    font-size:13.5px;color:var(--ink-soft);line-height:1.68;
+  }
+  .toolbox-item.soon .tb-name{color:var(--ink-soft)}
+  @media (hover:hover){
+    .toolbox-item:hover{transform:translateY(-1.5px);box-shadow:var(--shadow-md);border-color:rgba(199,160,93,.45)}
   }
   .pub-btn{
     flex:0 0 auto;background:var(--navy);color:#fff;
@@ -628,6 +677,14 @@
     box-shadow:0 0 0 3.5px rgba(15,36,58,.1);
   }
   input::placeholder{color:var(--faint);font-size:15px}
+  textarea{
+    width:100%;font:inherit;font-size:16px;color:var(--ink);
+    background:var(--soft);border:1px solid var(--line-strong);
+    border-radius:11px;padding:11px 13px;outline:none;resize:vertical;min-height:84px;
+    transition:border-color .18s var(--ease),background-color .18s var(--ease),box-shadow .18s var(--ease);
+  }
+  textarea:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3.5px rgba(15,36,58,.1)}
+  textarea::placeholder{color:var(--faint);font-size:15px}
   select{
     appearance:none;-webkit-appearance:none;
     background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%230f243a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 13px center;
@@ -840,8 +897,9 @@
   }
 
   @media (max-width:480px){
-    header h1.wordmark{font-size:25px}
-    header h1.wordmark .wm-sm{font-size:21px}
+    header h1.wordmark{font-size:19px}
+    .brand-mark{width:38px;height:38px;border-radius:10px}
+    .brand-mark svg{width:24px;height:24px}
     .hdr-pub-btn{padding:0 13px;font-size:13px}
     .cal-card{padding:12px 10px 11px}
     .cal-grid{gap:3px}
@@ -863,12 +921,14 @@
 <header>
   <div class="header-inner">
     <div class="header-brand">
-      <div class="eyebrow">淄博市友好商协会</div>
       <div class="brand-logo">
-        <h1 class="wordmark" aria-label="来捧场"><span class="wm-sm">来</span><span>捧</span><span>场</span></h1>
-        <span class="brand-en">PopIn</span>
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M22 24v-5a7 7 0 0 1 7-7h6a7 7 0 0 1 7 7v5" stroke="#e5c891" stroke-width="5" stroke-linecap="round"/><rect x="8" y="24" width="48" height="32" rx="7" fill="rgba(255,255,255,.10)" stroke="#e5c891" stroke-width="3.5"/><path d="M8 39h48" stroke="#e5c891" stroke-width="3.5"/><rect x="26" y="34" width="12" height="10" rx="2.5" fill="#e5c891"/><rect x="30.2" y="37.2" width="3.6" height="3.6" rx="1.1" fill="#0f243a"/></svg></span>
+        <span class="brand-text">
+          <h1 class="wordmark" aria-label="淄博商协会活动工具箱">淄博商协会活动工具箱</h1>
+          <span class="brand-en">EventKit</span>
+        </span>
       </div>
-      <p>活动排期 · 邀约报名</p>
+      <p>排期 · 邀约 · 报名 · 签到 · 通知</p>
     </div>
     <button type="button" class="hdr-pub-btn" id="hdr-pub-btn" onclick="openNewView()">＋ 发布活动</button>
   </div>
@@ -876,6 +936,33 @@
 <main>
   <!-- 活动列表页 -->
   <section id="view-list">
+    <div class="toolbox-intro">
+      <h2>淄博商协会活动工具箱</h2>
+      <div class="tb-en">EventKit</div>
+      <p>为商协会秘书长共办一场活动而设：一处看清<b>排期防撞期</b>，一键发出<b>邀约通知</b>，各商协会实名<b>报名登记</b>，主办方统一<b>签到统计、名册导出</b>。微信内点开即用，无需下载。目前先打磨跑流程，选定几场活动试行，欢迎各友好商协会秘书长反馈使用感受，共同完善。</p>
+    </div>
+    <nav class="toolbox-nav" aria-label="活动工具箱">
+      <button type="button" class="toolbox-item active" onclick="document.getElementById('schedule-board').scrollIntoView({behavior:'smooth',block:'start'})">
+        <span class="tb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v4M16 3v4"/></svg></span>
+        <span class="tb-name">活动排期</span><span class="tb-sub">防撞期</span>
+      </button>
+      <button type="button" class="toolbox-item" onclick="openNewView()">
+        <span class="tb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+        <span class="tb-name">发布邀约</span><span class="tb-sub">活动通知</span>
+      </button>
+      <button type="button" class="toolbox-item" onclick="document.getElementById('events').scrollIntoView({behavior:'smooth',block:'start'})">
+        <span class="tb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        <span class="tb-name">报名登记</span><span class="tb-sub">实名报名</span>
+      </button>
+      <span class="toolbox-item soon" aria-disabled="true">
+        <span class="tb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M8 10h8M8 14h5"/></svg></span>
+        <span class="tb-name">签到统计</span><span class="tb-sub">筹备中</span>
+      </span>
+      <span class="toolbox-item soon" aria-disabled="true">
+        <span class="tb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></span>
+        <span class="tb-name">活动资料</span><span class="tb-sub">筹备中</span>
+      </span>
+    </nav>
     <div id="my-setup-wrap"></div>
     <div class="list-step-head" id="list-step-head"><span id="list-step-title">活动排期</span></div>
     <div id="schedule-board"></div>
@@ -941,7 +1028,7 @@
       <div class="card">
         <!-- 主办方权限栏：非主办方看脱敏电话，主办方验证后看完整真实电话与完整导出 -->
         <div class="host-auth-bar" id="host-auth-bar">
-          <div class="host-auth-txt" id="host-auth-txt">非秘书长电话已脱敏，验证主办方查看完整号码</div>
+          <div class="host-auth-txt" id="host-auth-txt">名单电话已打星：主办方验证后看完整号码，各商协会秘书长验证后只看本商会</div>
           <button type="button" class="host-auth-btn" id="host-auth-btn" onclick="toggleHostUnlock()">主办方验证</button>
         </div>
         <div class="host-unlock-box hidden" id="host-unlock-box">
@@ -965,7 +1052,7 @@
         </details>
         <div style="height:16px"></div>
         <div class="row">
-          <button type="button" class="btn-line" onclick="copyText()">复制微信接龙</button>
+          <button type="button" class="btn-line" onclick="copyText()">复制报名汇总</button>
           <button type="button" class="btn-line" id="export-btn" onclick="exportCsv()">导出名单</button>
         </div>
         <button type="button" class="btn-line" style="margin-top:10px" onclick="copyRemindText()">复制待补全提醒</button>
@@ -988,6 +1075,8 @@
       <input id="n-time" placeholder="如：2026年12月24日 17:30">
       <label>地点<span class="req">*</span></label>
       <input id="n-place" placeholder="如：宝山庄园">
+      <label>活动介绍</label>
+      <textarea id="n-intro" rows="4" placeholder="如：诚挚邀请各商协会会长、党支部书记、秘书长拨冗莅临，共叙友谊、互鉴交流。"></textarea>
       <label>主办负责人（公开姓名职务，不公开电话）<span class="req">*</span></label>
       <input id="n-leaders" placeholder="如：会长 王忠勇、党委书记 张某某">
       <label>会务联系人（公开姓名与电话）<span class="req">*</span></label>
@@ -1022,7 +1111,7 @@
     </div>
   </section>
 </main>
-<footer>来捧场 PopIn · 淄博市友好商协会</footer>
+<footer>EventKit · 淄博商协会活动工具箱 —— 排期 · 邀约 · 报名 · 签到 · 通知</footer>
 
 <div class="sheet-mask" id="sheet-mask" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet">
@@ -1109,32 +1198,10 @@ const ORG_DIR = {
 
 const SEED = {
   events: [
-    {id:'e1', host:'淄博市五金机电商会', title:'2026 年会', time:'2026年12月24日 17:30', place:'宝山庄园', leaders:'会长 王忠勇', contactName:'陈霆', contactRole:'秘书长', contactPhone:'13606431289', contact:'陈霆（秘书长）13606431289', email:'', hostCode:'1289', mon:'12月', day:'24', week:'星期四'},
-    {id:'e3', host:'淄博温州商会', title:'2026 年度盛典（示例）', time:'2026年12月24日 14:30', place:'齐盛国际宾馆', leaders:'会长 李陈', contactName:'俞芋渊', contactRole:'秘书长', contactPhone:'18369910111', contact:'俞芋渊（秘书长）18369910111', email:'', hostCode:'0111', mon:'12月', day:'24', week:'星期四'},
-    {id:'e4', host:'淄博徽商商会', title:'2026 迎春团拜会（示例）', time:'2026年12月28日 17:30', place:'淄博喜来登酒店', leaders:'会长 黄劲松', contactName:'杜亮', contactRole:'秘书长', contactPhone:'18560818888', contact:'杜亮（秘书长）18560818888', email:'', hostCode:'8888', mon:'12月', day:'28', week:'星期一'},
-    {id:'e2', host:'淄博川渝商会', title:'“聚力同行，商耀未来”迎新晚会', time:'2027年1月1日 17:00', place:'北京路齐盛国际宾馆宴会厅3楼', leaders:'会长 邹爱华', contactName:'吴洪祥', contactRole:'会务', contactPhone:'13573388234', contact:'吴洪祥（会务）13573388234 · 赖庆雄（秘书长）13864388877', email:'wuhongxiang11@126.com', hostCode:'8234', mon:'1月', day:'1', week:'星期五'},
-    {id:'e5', host:'淄博江苏商会', title:'2027 新春联谊会（示例）', time:'2027年1月8日 17:30', place:'蓝海国际大饭店', leaders:'会长 陶旺', contactName:'王良飞', contactRole:'秘书长', contactPhone:'18053321888', contact:'王良飞（秘书长）18053321888', email:'', hostCode:'1888', mon:'1月', day:'8', week:'星期五'}
+    {id:'e2', host:'淄博川渝商会', title:'“聚力同行，商耀未来”迎新晚会', time:'2027年1月1日 17:00', place:'北京路齐盛国际宾馆宴会厅3楼', intro:'岁月更迭，乡情愈厚。淄博川渝商会诚挚邀请各商协会会长、党支部书记、秘书长拨冗莅临盛会，共叙友谊，互鉴交流，同启新程，共迎新春。期待各位百忙之中抽空光临！', leaders:'会长 邹爱华', contactName:'吴洪祥', contactRole:'会务', contactPhone:'13573388234', contact:'吴洪祥（会务）13573388234 · 赖庆雄（秘书长）13864388877', email:'wuhongxiang11@126.com', hostCode:'8234', mon:'1月', day:'1', week:'星期五'},
+    {id:'ehunan', host:'淄博湖南商会', title:'成立五周年盛典', time:'2026年12月26日 17:30', place:'中润大道唐庄酒店宴会厅', intro:'五载同心筑梦，湘商聚力前行！淄博市湖南商会成立五周年盛典，谨诚邀请各商协会同仁拨冗莅临盛会，欢聚一堂，共叙商协会深厚情谊，互鉴办会经验、交流发展思路，凝心聚力、抱团赋能，共启发展新征程！静候各商会会长大人和您的光临！', leaders:'会长 曾华生', contactName:'杨承风', contactRole:'秘书长', contactPhone:'13413414314', contact:'杨承风（秘书长）13413414314', email:'', hostCode:'3141', mon:'12月', day:'26', week:'星期六'}
   ],
-  regs: [
-    ['e1','淄博教练型企业家协会',2,[{name:'王昌峰',role:'会长',phone:'13853301122'},{name:'孙启志',role:'秘书长',phone:'13953302233'}]],
-    ['e1','张店中小企商会',2,[{name:'王晓松',role:'秘书长',phone:'13753303344'}]],
-    ['e1','淄博专线物流协会',2,[]],['e1','淄博湖南商会',2,[]],['e1','淄博武城商会',2,[{name:'齐章文',role:'秘书长',phone:'18954415333'}]],
-    ['e1','淄博吉林商会',2,[]],['e1','淄博内蒙古商会',2,[]],['e1','淄博陕西商会',2,[]],
-    ['e1','淄博江苏商会',2,[]],['e1','淄博江西商会',2,[]],['e1','淄博徽商商会',2,[]],
-    ['e1','淄博福建商会',2,[]],['e1','淄博河南商会',2,[]],['e1','淄博装备制造协会',2,[]],
-    ['e1','淄博晋商商会',2,[]],['e1','淄博黑龙江商会',2,[]],['e1','张店女企商会',2,[]],
-    ['e1','淄博温州商会',2,[]],['e1','淄博川渝商会',2,[]],['e1','淄博市标识行业商会',2,[]],
-    ['e1','淄博市临沂商会',2,[]],['e1','淄博市妇女就业创业协会',2,[]],['e1','淄博聊城商会',2,[]],
-    ['e2','淄博徽商商会',2,[]],['e2','淄博内蒙古商会',2,[]],['e2','淄博湖南商会',2,[]],['e2','淄博陕西商会',2,[]],
-    ['e2','淄博市五金机电商会',2,[{name:'陈霆',role:'秘书长',phone:'13606431289'}]],
-    ['e2','张店中小企商会',2,[{name:'王晓松',role:'秘书长',phone:'18816199555'}]],
-    ['e2','淄博菏泽商会',2,[]],['e2','淄博江苏商会',2,[]],['e2','淄博市临朐商会',2,[]],
-    ['e2','淄博专线物流协会',2,[]],['e2','淄博河北商会',2,[]],['e2','淄博市德州商会',2,[]]
-  ].map(r=>{
-    const people = r[3] || [];
-    const pairs = people.map(p=>`${p.name} ${p.role}`);
-    return {eventId:r[0],org:r[1],status:'参加',count:r[2],p1:pairs[0]||'',p2:pairs[1]||'',attendees:pairs.join('、'),people,note:''};
-  })
+  regs: []
 };
 
 let db = { events: [], regs: [] };
@@ -1228,7 +1295,7 @@ function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&
 function maskPhone(p){
   const s = String(p||'').trim();
   if(/^1[3-9]\d{9}$/.test(s)) return s.slice(0,3) + '****' + s.slice(7);
-  return s ? '已登记（仅主办方可见）' : '';
+  return s ? '已登记（验证后查看）' : '';
 }
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
 function playAnim(el, cls){
@@ -1328,11 +1395,11 @@ async function loadData(){
   if(!CLOUD){ db = JSON.parse(JSON.stringify(SEED)); return; }
   const ev = await api('Event','GET',null,'?limit=100&order=-createdAt');
   const rg = await api('Reg','GET',null,'?limit=1000');
-  db.events = ev.results.map(e=>({id:e.objectId,host:e.host,title:e.title,time:e.time,place:e.place,contact:e.contact||'',hostCode:e.hostCode||'',mon:e.mon||'',day:e.day||'',week:e.week||''}));
+  db.events = ev.results.map(e=>({id:e.objectId,host:e.host,title:e.title,time:e.time,place:e.place,intro:e.intro||'',leaders:e.leaders||'',contactName:e.contactName||'',contactRole:e.contactRole||'',contactPhone:e.contactPhone||'',contact:e.contact||'',email:e.email||'',hostCode:e.hostCode||'',mon:e.mon||'',day:e.day||'',week:e.week||''}));
   db.regs = rg.results.map(r=>({objectId:r.objectId,eventId:r.eventId,org:r.org,status:r.status,count:r.count,p1:r.p1||'',p2:r.p2||'',attendees:r.attendees||'',people:Array.isArray(r.people)?r.people:[],lastPeople:Array.isArray(r.lastPeople)?r.lastPeople:[],note:r.note||'',changeNote:r.changeNote||'',history:Array.isArray(r.history)?r.history:[]}));
   if(db.events.length===0){
     for(const e of SEED.events){
-      const c = await api('Event','POST',{host:e.host,title:e.title,time:e.time,place:e.place,contact:e.contact,hostCode:e.hostCode,mon:e.mon,day:e.day,week:e.week});
+      const c = await api('Event','POST',{host:e.host,title:e.title,time:e.time,place:e.place,intro:e.intro||'',leaders:e.leaders||'',contactName:e.contactName||'',contactRole:e.contactRole||'',contactPhone:e.contactPhone||'',contact:e.contact,hostCode:e.hostCode,mon:e.mon,day:e.day,week:e.week});
       for(const r of SEED.regs.filter(x=>x.eventId===e.id))
         await api('Reg','POST',{eventId:c.objectId,org:r.org,status:r.status,count:r.count,p1:r.p1,p2:r.p2,attendees:r.attendees,people:r.people,note:''});
     }
@@ -1397,6 +1464,7 @@ function eventCard(e, withBtn){
         </div>
         <div class="evt-title">${esc(e.title)}</div>
         <div class="evt-meta">时间：<b>${esc(e.time)}</b><br>地点：<b>${esc(e.place)}</b>${leaders?'<br>主办：<b>'+esc(leaders)+'</b>':''}${contactHtml?'<br>联系：<b>'+contactHtml+'</b>':''}${e.email?'<br>邮箱：<b>'+esc(e.email)+'</b>':''}</div>
+        ${e.intro?`<div class="evt-intro">${esc(e.intro)}</div>`:''}
         ${!withBtn ? `<button type="button" class="btn-sm" onclick="copyEventBrief()">复制活动时间地点</button>` : ''}
       </div>
     </div>
@@ -1677,7 +1745,7 @@ function renderMyConfirmCard(){
   if(exist.status === '参加'){
     if(Array.isArray(exist.people) && exist.people.length){
       peopleHtml = `<div class="confirm-people">${exist.people.map((p,i)=>
-        `<div class="confirm-person"><span class="cp-name">${i+1}. ${esc(p.name)}（${esc(p.role)}）</span><span class="cp-tel">${esc(p.phone||p.contact||'未留电话')}</span></div>`
+        `<div class="confirm-person"><span class="cp-name">${i+1}. ${esc(p.name)}（${esc(p.role)}）</span><span class="cp-tel">${esc(canSeeFullPhone(curEvent.id, exist.org) ? (p.phone||p.contact||'未留电话') : maskPhone(p.phone||p.contact||'未留电话'))}</span></div>`
       ).join('')}</div>`;
     } else if(fmtAttendees(exist)){
       peopleHtml = `<div class="confirm-people"><div class="confirm-person"><span class="cp-name">${esc(fmtAttendees(exist))}</span></div></div>`;
@@ -1702,7 +1770,7 @@ function renderMyConfirmCard(){
     </div>
     ${canCancel ? `<div class="confirm-cancel-wrap"><button type="button" class="confirm-cancel-link" onclick="requestOrgAction('cancel')">行程有变？取消本次参会</button></div>` : ''}
     <div id="org-verify-box" class="org-guard-box hidden">
-      <div class="og-tip">为防止误改其他商协会报名，请输入<b>本会出席人</b>或<b>本会秘书长</b>手机号后 4 位：</div>
+      <div class="og-tip">为防止误改其他商协会报名，请输入<b>本商会秘书长</b>手机号后 4 位（见通讯录与活动介绍已公布号码），验证通过后可查看本商会报名信息：</div>
       <div class="org-guard-row">
         <input id="org-verify-input" type="tel" inputmode="numeric" maxlength="4" placeholder="输入手机号后 4 位">
         <button type="button" onclick="verifyOrgCode()">验证</button>
@@ -1835,7 +1903,7 @@ function renderHostAuthUI(){
     btn.textContent = '恢复脱敏';
     expBtn.textContent = '导出完整名单';
   } else {
-    txt.textContent = '非秘书长电话已脱敏，验证主办方查看完整号码';
+    txt.textContent = '名单电话已打星：主办方验证后看完整号码，各商协会秘书长验证后只看本商会';
     btn.textContent = '主办方验证';
     expBtn.textContent = '导出名单（脱敏）';
   }
@@ -2111,14 +2179,19 @@ function fmtAttendees(r){
 }
 
 function isPublicPhoneRole(role){
-  return String(role||'').trim() === '秘书长';
+  return false;
+}
+function canSeeFullPhone(eventId, org){
+  if(isHostUnlocked()) return true;
+  if(eventId && org && verifiedOrgs[eventId + '|' + org]) return true;
+  return false;
 }
 
 function fmtAttendeesWithPhone(r, full){
   if(Array.isArray(r.people) && r.people.length){
     return r.people.map(p=>{
       const raw = p.phone || p.contact || '';
-      const showFull = full || isPublicPhoneRole(p.role);
+      const showFull = full;
       const shown = showFull ? raw : maskPhone(raw);
       return `${p.name} ${p.role}${shown?'（'+shown+'）':''}`;
     }).join('；');
@@ -2156,7 +2229,7 @@ function renderRegs(){
     if(Array.isArray(r.people) && r.people.length){
       whoHtml = r.people.map(p=>{
         const raw = p.phone || p.contact || '';
-        const showFull = unlocked || isPublicPhoneRole(p.role);
+        const showFull = canSeeFullPhone(curEvent.id, r.org);
         let telHtml = '';
         if(raw){
           telHtml = showFull
@@ -2323,7 +2396,7 @@ function renderAttendees(preset){
         <input class="p-custom" value="${esc(cur.customRole)}" placeholder="如：常务副会长、监事长、副秘书长">
       </div>
       <div class="person-phone-wrap">
-        <label>电话（用于通知与安排座次，仅主办方可见完整号码）<span class="req">*</span></label>
+        <label>电话（用于通知与安排座次，默认打星，主办方或本商会秘书长验证后可见）<span class="req">*</span></label>
         <input class="p-phone" type="tel" inputmode="numeric" maxlength="11" value="${esc(cur.phone)}" placeholder="请输入 11 位手机号">
       </div>
     </div>`;
@@ -2429,6 +2502,7 @@ async function createEvent(){
   const title = document.getElementById('n-title').value.trim();
   const time = document.getElementById('n-time').value.trim();
   const place = document.getElementById('n-place').value.trim();
+  const intro = document.getElementById('n-intro').value.trim();
   const leaders = document.getElementById('n-leaders').value.trim();
   const contactName = document.getElementById('n-contact-name').value.trim();
   const contactRole = document.getElementById('n-contact-role').value.trim() || '秘书长';
@@ -2445,13 +2519,14 @@ async function createEvent(){
   if(!hostCode || hostCode.length < 4){ toast('请设置至少 4 位主办方查看码'); return; }
   const contact = `${contactName}（${contactRole}）${contactPhone}`;
   const dp = parseDateParts(time);
-  const ev = { host: selHost, title, time, place, leaders, contactName, contactRole, contactPhone, contact, email, hostCode, mon:dp.mon, day:dp.day, week:dp.week };
+  const ev = { host: selHost, title, time, place, intro, leaders, contactName, contactRole, contactPhone, contact, email, hostCode, mon:dp.mon, day:dp.day, week:dp.week };
   try{
     if(CLOUD){ await api('Event','POST',ev); await refresh(); }
     else { ev.id = 'e'+Date.now(); db.events.unshift(ev); }
     document.getElementById('n-title').value = '';
     document.getElementById('n-time').value = '';
     document.getElementById('n-place').value = '';
+    document.getElementById('n-intro').value = '';
     document.getElementById('n-leaders').value = '';
     document.getElementById('n-contact-name').value = '';
     document.getElementById('n-contact-phone').value = '';
@@ -2472,7 +2547,7 @@ function copyRemindText(){
   const inc = regsOf(curEvent.id).filter(isIncompleteReg);
   if(!inc.length){ toast('所有已报名商协会均已补全人员信息'); return; }
   const text = [
-    `各位秘书长好，【${curEvent.host} · ${curEvent.title}】会务组正在统计具体参会人员与安排座次，以下已接龙的商协会烦请点开登记链接补全出席人姓名、职务与电话（电话仅主办方可见）：`,
+    `各位秘书长好，【${curEvent.host} · ${curEvent.title}】会务组正在统计具体参会人员与安排座次，以下商协会已报人数，烦请点开登记链接补全出席人姓名、职务与电话（电话默认打星，验证后查看）：`,
     '',
     ...inc.map((r,i)=>`${i+1}. ${r.org}（已报${r.count}人）`),
     '',
@@ -2485,7 +2560,7 @@ function copyRemindText(){
 function copyText(){
   const rs = regsOf(curEvent.id).filter(r=>r.status==='参加');
   const people = rs.reduce((a,r)=>a+(+r.count||0),0);
-  const text = [`【${curEvent.host} · ${curEvent.title}】`,`时间：${curEvent.time}`,`地点：${curEvent.place}`,'','接龙报名：',
+  const text = [`【${curEvent.host} · ${curEvent.title}】`,`时间：${curEvent.time}`,`地点：${curEvent.place}`,'','报名汇总：',
     ...rs.map((r,i)=>{
       const names = fmtAttendees(r);
       return `${i+1}. ${r.org} ${r.count}人${names?'（'+names+'）':''}`;
