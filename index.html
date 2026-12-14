@@ -285,6 +285,9 @@
   .cal-body-inner{overflow:hidden}
   .cal-legend{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-bottom:9px;flex-wrap:wrap}
   .cal-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .cal-month-block + .cal-month-block{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
+  .cal-month-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;font-size:12.5px;font-weight:700;color:var(--ink-soft)}
+  .cal-month-count{font-size:11.5px;color:var(--faint);font-weight:600}
   .cal-week{
     display:grid;grid-template-columns:repeat(7,1fr);text-align:center;
     font-size:11px;color:var(--faint);margin-bottom:6px;font-weight:600;
@@ -320,6 +323,8 @@
   }
   .cal-cell.multi .cal-tag{background:var(--danger);color:#fff}
   .cal-dot{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%}
+  .cal-cell.today .cal-num{color:var(--gold);font-weight:800}
+  .cal-cell.today:not(.has):not(.multi){background:rgba(199,160,93,.10);border-color:rgba(199,160,93,.35)}
   .cal-dot.ok{background:#1c6b3a;box-shadow:0 0 0 2px rgba(28,107,58,.16)}
   .cal-dot.todo{background:#c7a05d;box-shadow:0 0 0 2px rgba(199,160,93,.2)}
 
@@ -758,6 +763,29 @@
   .person-box label{margin:0 0 5px;font-size:12.5px}
   .person-box input,.person-box select{background:#fff;padding:10px 11px}
   .person-custom,.person-phone-wrap{margin-top:10px}
+  .person-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .present-toggle{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+    font-size:11.5px;font-weight:600;color:var(--ok-ink);
+    background:var(--ok-bg);border:1px solid var(--ok-line);
+    border-radius:999px;padding:4px 11px;white-space:nowrap;
+    transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease);
+  }
+  .present-toggle:active{transform:scale(.95)}
+  .present-toggle::before{content:"";width:6px;height:6px;border-radius:50%;background:#1c6b3a}
+  .person-box.absent{background:#f7f7f9;border-style:dashed}
+  .person-box.absent .person-head{color:var(--faint)}
+  .person-box.absent .present-toggle{color:var(--muted);background:#fff;border-color:var(--line-strong);border-style:dashed}
+  .person-box.absent .present-toggle::before{background:#c7c7cc}
+  .person-box.absent .person-grid,
+  .person-box.absent .person-custom,
+  .person-box.absent .person-phone-wrap{display:none}
+  .cal-evts{width:100%;display:flex;flex-direction:column;gap:2px;margin-top:2px}
+  .cal-ev{
+    display:block;width:100%;font-size:9.5px;line-height:1.25;font-weight:600;
+    padding:1px 2px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:rgba(15,36,58,.08);color:var(--navy);
+  }
 
   /* 名单筛选胶囊与列表 */
   .filter-bar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
@@ -1111,7 +1139,7 @@
     </div>
   </section>
 </main>
-<footer>EventKit · 淄博商协会活动工具箱 —— 排期 · 邀约 · 报名 · 签到 · 通知</footer>
+<footer>EventKit · 淄博商协会活动工具箱</footer>
 
 <div class="sheet-mask" id="sheet-mask" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet">
@@ -1422,6 +1450,14 @@ async function refresh(){
   } catch(e){
     document.getElementById('events').innerHTML = '<div class="card muted" style="text-align:center">载入失败，请检查网络后刷新页面</div>';
   }
+  syncConfirmedStatus();
+}
+let confirmedStatus = '';
+function syncConfirmedStatus(){
+  if(curEvent && selOrg){
+    const exist = regsOf(curEvent.id).find(r=>r.org===selOrg);
+    if(exist) confirmedStatus = exist.status || '';
+  }
 }
 
 function myStatusTag(eventId){
@@ -1497,6 +1533,10 @@ function shortOrgName(name){
   return s.length > 4 ? s.slice(0,4) : s;
 }
 
+function todayYmd(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
 function selectBoardMonth(ym){
   boardMonth = ym;
   boardDate = '';
@@ -1518,6 +1558,35 @@ function toggleCalendarFold(){
   renderList();
 }
 
+function calGridHtml(y, mo, dayMap){
+  const firstDay = new Date(y, mo - 1, 1);
+  const startPad = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(y, mo, 0).getDate();
+  const p = n => String(n).padStart(2,'0');
+  const today = todayYmd();
+  let cells = '';
+  for(let i=0; i<startPad; i++) cells += '<div class="cal-cell empty"></div>';
+  for(let d=1; d<=daysInMonth; d++){
+    const ymd = `${y}-${p(mo)}-${p(d)}`;
+    const evs = dayMap[ymd] || [];
+    const isToday = ymd === today;
+    if(!evs.length){
+      cells += `<div class="cal-cell ${isToday?'today':''}"><span class="cal-num">${d}</span></div>`;
+    } else {
+      const multi = evs.length > 1;
+      const sel = boardDate === ymd;
+      let dotHtml = '';
+      if(myOrg){
+        const allJoined = evs.every(ev => regsOf(ev.id).some(r => r.org === myOrg && r.status === '参加'));
+        dotHtml = `<span class="cal-dot ${allJoined ? 'ok' : 'todo'}"></span>`;
+      }
+      const itemsHtml = evs.slice(0, 2).map(ev => `<span class="cal-ev">${esc(shortOrgName(ev.host))}</span>`).join('');
+      cells += `<button type="button" class="cal-cell ${multi?'multi':'has'} ${sel?'sel':''} ${isToday?'today':''}" onclick="selectBoardDate('${ymd}')">${dotHtml}<span class="cal-num">${d}</span><span class="cal-evts">${itemsHtml}</span></button>`;
+    }
+  }
+  return `<div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="cal-grid">${cells}</div>`;
+}
+
 let _prevMonthThumb = null;
 function renderScheduleBoard(sortedEvents, dayMap){
   const box = document.getElementById('schedule-board');
@@ -1535,49 +1604,44 @@ function renderScheduleBoard(sortedEvents, dayMap){
     monthCounts[ym]++;
   });
   if(!boardMonth || (boardMonth !== 'all' && !monthCounts[boardMonth])){
-    boardMonth = months[0] || 'all';
+    boardMonth = 'all';
   }
-  const tabsHtml = `<div class="month-tabs"><span class="seg-thumb" aria-hidden="true"></span>${months.map(ym=>{
+  const tabsHtml = `<div class="month-tabs"><span class="seg-thumb" aria-hidden="true"></span><button type="button" class="month-tab ${boardMonth==='all'?'on':''}" onclick="selectBoardMonth('all')">全部 (${sortedEvents.length}场)</button>${months.map(ym=>{
     const [y,mo] = ym.split('-');
     return `<button type="button" class="month-tab ${boardMonth===ym?'on':''}" onclick="selectBoardMonth('${ym}')">${y}年${+mo}月 (${monthCounts[ym]}场)</button>`;
-  }).join('')}<button type="button" class="month-tab ${boardMonth==='all'?'on':''}" onclick="selectBoardMonth('all')">全部 (${sortedEvents.length}场)</button></div>`;
+  }).join('')}</div>`;
 
+  const legendHtml = '<div class="cal-legend"><span><i style="background:#24693d"></i>本会已报</span><span><i style="background:#cfa968"></i>本会待回复</span><span><i style="background:#b84238"></i>同日多场</span></div>';
   let calHtml = '';
-  if(boardMonth !== 'all' && /^\d{4}-\d{2}$/.test(boardMonth)){
+  if(boardMonth === 'all' && months.length){
+    const blocks = months.map(ym=>{
+      const [y, mo] = ym.split('-').map(Number);
+      return `<div class="cal-month-block">
+        <div class="cal-month-label"><span>${y}年${mo}月</span><span class="cal-month-count">${monthCounts[ym]} 场活动</span></div>
+        ${calGridHtml(y, mo, dayMap)}
+      </div>`;
+    }).join('');
+    calHtml = `<div class="cal-card">
+      <div class="cal-head">
+        <div class="cal-title">全部活动排期</div>
+        <button type="button" class="cal-toggle" onclick="toggleCalendarFold()">${calCollapsed ? '展开 ▾' : '收起 ▴'}</button>
+      </div>
+      <div class="cal-body-wrap ${calCollapsed?'folded':''}" id="cal-body-wrap"><div class="cal-body-inner">
+        ${legendHtml}
+        ${blocks}
+      </div></div>
+    </div>`;
+  } else if(/^\d{4}-\d{2}$/.test(boardMonth)){
     const [yStr, mStr] = boardMonth.split('-');
     const y = +yStr, mo = +mStr;
-    const firstDay = new Date(y, mo - 1, 1);
-    const startPad = (firstDay.getDay() + 6) % 7;
-    const daysInMonth = new Date(y, mo, 0).getDate();
-    const p = n => String(n).padStart(2,'0');
-    let cells = '';
-    for(let i=0; i<startPad; i++) cells += '<div class="cal-cell empty"></div>';
-    for(let d=1; d<=daysInMonth; d++){
-      const ymd = `${y}-${p(mo)}-${p(d)}`;
-      const evs = dayMap[ymd] || [];
-      if(!evs.length){
-        cells += `<div class="cal-cell"><span class="cal-num">${d}</span></div>`;
-      } else {
-        const multi = evs.length > 1;
-        const sel = boardDate === ymd;
-        const tag = multi ? `${evs.length}场` : shortOrgName(evs[0].host);
-        let dotHtml = '';
-        if(myOrg){
-          const allJoined = evs.every(ev => regsOf(ev.id).some(r => r.org === myOrg && r.status === '参加'));
-          dotHtml = `<span class="cal-dot ${allJoined ? 'ok' : 'todo'}"></span>`;
-        }
-        cells += `<button type="button" class="cal-cell ${multi?'multi':'has'} ${sel?'sel':''}" onclick="selectBoardDate('${ymd}')">${dotHtml}<span class="cal-num">${d}</span><span class="cal-tag">${esc(tag)}</span></button>`;
-      }
-    }
     calHtml = `<div class="cal-card">
       <div class="cal-head">
         <div class="cal-title">${y}年${mo}月排期</div>
         <button type="button" class="cal-toggle" onclick="toggleCalendarFold()">${calCollapsed ? '展开 ▾' : '收起 ▴'}</button>
       </div>
       <div class="cal-body-wrap ${calCollapsed?'folded':''}" id="cal-body-wrap"><div class="cal-body-inner">
-        <div class="cal-legend"><span><i style="background:#24693d"></i>已报</span><span><i style="background:#cfa968"></i>待回复</span><span><i style="background:#b84238"></i>同日多场</span></div>
-        <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
-        <div class="cal-grid">${cells}</div>
+        ${legendHtml}
+        ${calGridHtml(y, mo, dayMap)}
       </div></div>
     </div>`;
   }
@@ -1586,7 +1650,8 @@ function renderScheduleBoard(sortedEvents, dayMap){
   if(boardDate){
     const cnt = (dayMap[boardDate] || []).length;
     const [,mo,da] = boardDate.split('-');
-    dayBarHtml = `<div class="day-filter-bar"><span>已筛选：<b>${+mo}月${+da}日</b>（共 ${cnt} 场活动）</span><button type="button" onclick="selectBoardDate('${boardDate}')">看全月</button></div>`;
+    const backLabel = boardMonth === 'all' ? '看全部' : '看全月';
+    dayBarHtml = `<div class="day-filter-bar"><span>已筛选：<b>${+mo}月${+da}日</b>（共 ${cnt} 场活动）</span><button type="button" onclick="selectBoardDate('${boardDate}')">${backLabel}</button></div>`;
   }
   box.innerHTML = tabsHtml + calHtml + dayBarHtml;
   const mt = box.querySelector('.month-tabs');
@@ -2204,7 +2269,7 @@ function isIncompleteReg(r){
   if(r.status !== '参加') return false;
   const cnt = +r.count || 0;
   if(!Array.isArray(r.people) || r.people.length < cnt) return true;
-  return r.people.some(p => !String(p.name||'').trim() || !String(p.role||'').trim() || !String(p.phone||p.contact||'').trim());
+  return r.people.some(p => !p.absent && (!String(p.name||'').trim() || !String(p.role||'').trim() || !String(p.phone||p.contact||'').trim()));
 }
 
 function renderRegs(){
@@ -2330,6 +2395,7 @@ function pickOrg(o){
     const t = document.getElementById('org-picker-text');
     t.textContent = o; t.classList.remove('ph');
     prefillByOrg(o);
+    syncConfirmedStatus();
     renderMyConfirmCard();
   } else if(sheetTarget==='profile'){
     profileOrg = o;
@@ -2358,10 +2424,21 @@ function getAttendeeInputs(){
       name: box.querySelector('.p-name').value,
       role: box.querySelector('.p-role').value,
       customRole: box.querySelector('.p-custom').value,
-      phone: box.querySelector('.p-phone').value
+      phone: box.querySelector('.p-phone').value,
+      absent: box.classList.contains('absent')
     });
   });
   return list;
+}
+function toggleAbsent(btn){
+  const box = btn.closest('.person-box');
+  const off = !box.classList.contains('absent');
+  box.classList.toggle('absent', off);
+  btn.textContent = off ? '不出席' : '出席';
+  if(!off){
+    const nameInput = box.querySelector('.p-name');
+    if(nameInput) nameInput.focus();
+  }
 }
 function renderAttendees(preset){
   let prev = preset !== undefined ? preset : getAttendeeInputs();
@@ -2374,11 +2451,12 @@ function renderAttendees(preset){
   let html = '';
   for(let i=0; i<countVal; i++){
     const defRole = i === 0 ? '会长' : (i === 1 ? '秘书长' : '');
-    const cur = prev[i] || { name:'', role:defRole, customRole:'', phone:'' };
+    const cur = prev[i] || { name:'', role:defRole, customRole:'', phone:'', absent:false };
     if(!cur.role && !cur.name && !cur.phone && defRole) cur.role = defRole;
     const isOther = cur.role === '其他';
-    html += `<div class="person-box">
-      <div class="person-head">出席人${CN_NUM[i]||(i+1)}</div>
+    const absent = !!cur.absent;
+    html += `<div class="person-box${absent?' absent':''}">
+      <div class="person-head"><span>出席人${CN_NUM[i]||(i+1)}</span><button type="button" class="present-toggle" onclick="toggleAbsent(this)">${absent?'不出席':'出席'}</button></div>
       <div class="person-grid">
         <div class="col-name">
           <label>姓名<span class="req">*</span></label>
@@ -2433,7 +2511,9 @@ async function submitReg(){
   let attendeePairs = [], peopleArr = [];
   if(curStatus === '参加'){
     const rows = getAttendeeInputs();
+    if(rows.length && rows.every(r=>r.absent)){ toast('请至少勾选一位出席人'); return; }
     for(let i=0; i<rows.length; i++){
+      if(rows[i].absent) continue;
       const label = '出席人' + (CN_NUM[i]||(i+1));
       const name = rows[i].name.trim();
       const role = rows[i].role;
@@ -2452,7 +2532,7 @@ async function submitReg(){
     }
   }
   const prev = db.regs.find(r=>r.eventId===curEvent.id && r.org===selOrg);
-  const newCount = curStatus==='参加' ? countVal : 0;
+  const newCount = curStatus==='参加' ? Math.max(1, peopleArr.length) : 0;
   const newNote = document.getElementById('f-note').value.trim();
   const tNow = nowShort();
   const nextSnap = { status: curStatus, count: newCount, people: peopleArr, attendees: attendeePairs.join('、'), note: newNote };
