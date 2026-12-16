@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>淄博商协会活动工具箱 · EventKit</title>
-<meta name="description" content="淄博商协会活动工具箱 EventKit：活动排期、邀约通知、报名登记、签到统计与名册导出，微信内打开即用。">
+<title>EventKit · 淄博社会组织活动工具箱</title>
+<meta name="description" content="EventKit 淄博社会组织活动工具箱：活动排期、邀约通知、报名登记、签到统计与名册导出，微信内打开即用。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='22' width='52' height='36' rx='7' fill='%230f243a'/%3E%3Cpath d='M22 22v-4a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v4h-6v-3a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v3z' fill='%23c7a05d'/%3E%3Crect x='6' y='36' width='52' height='3' fill='%23c7a05d'/%3E%3Crect x='27' y='32' width='10' height='10' rx='2.5' fill='%23f5f5f7'/%3E%3Crect x='30.5' y='35.5' width='3' height='3' rx='1' fill='%230f243a'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -81,7 +81,7 @@
       radial-gradient(ellipse 80% 130% at 50% -25%,rgba(199,160,93,.22) 0%,transparent 65%),
       linear-gradient(165deg,#132b46 0%,#0b1a2c 55%,#07111e 100%);
     color:#f5f5f7;
-    padding:calc(18px + env(safe-area-inset-top, 0px)) 16px 18px;
+    padding:calc(15px + env(safe-area-inset-top, 0px)) 16px 16px;
     position:relative;
     overflow:hidden;
   }
@@ -109,33 +109,32 @@
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   }
   .brand-logo{
-    display:inline-flex;align-items:center;gap:10px;margin:7px 0 3px;
+    display:inline-flex;align-items:center;gap:11px;margin:0;
     position:relative;
   }
   .brand-mark{
-    flex:0 0 auto;width:42px;height:42px;display:grid;place-items:center;
-    border-radius:11px;
+    flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;
+    border-radius:12px;
     background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 100%);
     border:1px solid rgba(229,200,145,.55);
     box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28);
   }
-  .brand-mark svg{width:26px;height:26px;display:block}
-  .brand-text{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+  .brand-mark svg{width:27px;height:27px;display:block}
+  .brand-text{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
   header h1.wordmark{
-    font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",Georgia,serif;
-    font-size:21px;font-weight:900;line-height:1.12;letter-spacing:.04em;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+    font-size:27px;font-weight:800;line-height:1;letter-spacing:-.015em;
     margin:0;position:relative;white-space:nowrap;
     background:linear-gradient(180deg,#ffffff 0%,#f7f0e2 52%,#d6b370 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 2px 10px rgba(0,0,0,.34));
   }
-  .brand-en{
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
-    font-size:9.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;
-    color:rgba(229,200,145,.92);
+  .brand-sub{
+    font-size:12.5px;font-weight:600;line-height:1.35;letter-spacing:.05em;
+    color:rgba(245,245,247,.86);white-space:nowrap;
   }
   header p{
-    font-size:12px;color:rgba(245,245,247,.7);letter-spacing:.03em;font-weight:400;margin-top:4px;
+    font-size:11.5px;color:rgba(245,245,247,.62);letter-spacing:.08em;font-weight:500;margin-top:8px;
   }
   .hdr-pub-btn{
     flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
@@ -271,6 +270,7 @@
   .cal-body-inner{overflow:hidden}
   .cal-legend{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-bottom:9px;flex-wrap:wrap}
   .cal-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .cal-legend i.sq{width:9px;height:9px;border-radius:3px}
   .cal-month-block + .cal-month-block{margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
   .cal-month-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;font-size:12.5px;font-weight:700;color:var(--ink-soft)}
   .cal-month-count{font-size:11.5px;color:var(--faint);font-weight:600}
@@ -295,7 +295,12 @@
     background:linear-gradient(180deg,#fff5f4 0%,#fdebe9 100%);
     border-color:rgba(217,56,41,.28);color:#9f2419;cursor:pointer;
   }
-  .cal-cell.has:active,.cal-cell.multi:active{transform:scale(.92)}
+  .cal-cell.info{
+    background:linear-gradient(180deg,#f4f7fb 0%,#e8eff6 100%);
+    border-color:rgba(90,112,138,.32);color:#33475f;cursor:pointer;
+  }
+  .cal-cell.info .cal-ev{background:rgba(51,71,95,.10);color:#33475f}
+  .cal-cell.has:active,.cal-cell.multi:active,.cal-cell.info:active{transform:scale(.92)}
   .cal-cell.sel{
     border:1.5px solid var(--navy);background:#eef4fa;
     box-shadow:0 4px 12px rgba(15,36,58,.15);transform:scale(1.02);
@@ -310,7 +315,12 @@
   .cal-cell.multi .cal-tag{background:var(--danger);color:#fff}
   .cal-dot{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%}
   .cal-cell.today .cal-num{color:var(--gold);font-weight:800}
-  .cal-cell.today:not(.has):not(.multi){background:rgba(199,160,93,.10);border-color:rgba(199,160,93,.35)}
+  .cal-cell.today:not(.has):not(.multi):not(.info){background:rgba(199,160,93,.10);border-color:rgba(199,160,93,.35)}
+  .cal-today-tag{
+    display:inline-block;margin-top:1px;padding:0 4px;border-radius:4px;
+    font-size:8.5px;line-height:1.35;font-weight:700;letter-spacing:.04em;
+    color:#8f6a2b;background:rgba(199,160,93,.18);border:1px solid rgba(199,160,93,.32);
+  }
   .cal-dot.ok{background:#1c6b3a;box-shadow:0 0 0 2px rgba(28,107,58,.16)}
   .cal-dot.todo{background:#c7a05d;box-shadow:0 0 0 2px rgba(199,160,93,.2)}
 
@@ -339,6 +349,14 @@
     animation-delay:calc(var(--i,0) * 32ms);
   }
   .evt-row:active{transform:scale(.982);background:#fbfbfc}
+  .evt-row.is-info{
+    background:linear-gradient(180deg,#f6f8fb 0%,#edf2f7 100%);
+    border-color:rgba(90,112,138,.24);
+  }
+  .evt-row.is-info:active{background:#e7eef6}
+  .evt-row.is-info .evt-row-date{background:#fff;border-color:rgba(90,112,138,.22)}
+  .evt-row.is-info .evt-row-host{color:#4c627d}
+  .evt-row.is-info .evt-row-title{color:#26384d}
   .evt-row-date{
     flex:0 0 60px;text-align:center;
     background:linear-gradient(180deg,#f8f9fb 0%,#f1f3f6 100%);
@@ -907,7 +925,7 @@
   @media (hover:hover){
     .evt-row:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:rgba(15,23,42,.13)}
     .evt-row:hover .evt-row-go{transform:translateX(2px);color:var(--navy)}
-    .cal-cell.has:hover,.cal-cell.multi:hover{transform:translateY(-1.5px);box-shadow:0 4px 12px rgba(15,23,42,.1)}
+    .cal-cell.has:hover,.cal-cell.multi:hover,.cal-cell.info:hover{transform:translateY(-1.5px);box-shadow:0 4px 12px rgba(15,23,42,.1)}
     .pub-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(15,36,58,.28)}
     .hdr-pub-btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.24);border-color:rgba(229,200,145,.75);box-shadow:0 8px 22px rgba(0,0,0,.24)}
     .btn:hover{filter:brightness(1.06);box-shadow:0 8px 22px rgba(15,36,58,.26)}
@@ -918,14 +936,16 @@
   }
 
   @media (max-width:480px){
-    header h1.wordmark{font-size:19px}
+    .brand-logo{gap:9px}
+    header h1.wordmark{font-size:23px}
+    .brand-sub{font-size:11.5px;letter-spacing:.03em}
     .brand-mark{width:38px;height:38px;border-radius:10px}
     .brand-mark svg{width:24px;height:24px}
     .hdr-pub-btn{padding:0 13px;font-size:13px}
     .cal-card{padding:12px 10px 11px}
     .cal-grid{gap:3px}
     .cal-cell{min-height:46px;padding:4px 1px 3px;border-radius:9px;font-size:12px}
-    .cal-tag{font-size:9.5px;padding:1px 2px;margin-top:2px}
+    .cal-today-tag{font-size:8px;padding:0 3px}
     .evt-row{gap:10px;padding:12px 12px;border-radius:14px}
     .evt-row-date{flex:0 0 54px;padding:6px 2px;border-radius:10px}
     .evt-row-date .md{font-size:15.5px}
@@ -945,8 +965,8 @@
       <div class="brand-logo">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M22 24v-5a7 7 0 0 1 7-7h6a7 7 0 0 1 7 7v5" stroke="#e5c891" stroke-width="5" stroke-linecap="round"/><rect x="8" y="24" width="48" height="32" rx="7" fill="rgba(255,255,255,.10)" stroke="#e5c891" stroke-width="3.5"/><path d="M8 39h48" stroke="#e5c891" stroke-width="3.5"/><rect x="26" y="34" width="12" height="10" rx="2.5" fill="#e5c891"/><rect x="30.2" y="37.2" width="3.6" height="3.6" rx="1.1" fill="#0f243a"/></svg></span>
         <span class="brand-text">
-          <h1 class="wordmark" aria-label="淄博商协会活动工具箱">淄博商协会活动工具箱</h1>
-          <span class="brand-en">EventKit</span>
+          <h1 class="wordmark" aria-label="EventKit">EventKit</h1>
+          <span class="brand-sub">淄博社会组织活动工具箱</span>
         </span>
       </div>
       <p>排期 · 邀约 · 报名 · 签到 · 通知</p>
@@ -957,9 +977,6 @@
 <main>
   <!-- 活动列表页 -->
   <section id="view-list">
-    <div id="schedule-board"></div>
-    <div id="events"><div class="loading">正在载入活动 …</div></div>
-    <div id="my-setup-wrap"></div>
     <nav class="toolbox-nav" aria-label="活动工具箱">
       <button type="button" class="toolbox-item active" onclick="document.getElementById('schedule-board').scrollIntoView({behavior:'smooth',block:'start'})">
         <span class="tb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v4M16 3v4"/></svg></span>
@@ -982,6 +999,9 @@
         <span class="tb-name">活动资料</span><span class="tb-sub">筹备中</span>
       </span>
     </nav>
+    <div id="schedule-board"></div>
+    <div id="events"><div class="loading">正在载入活动 …</div></div>
+    <div id="my-setup-wrap"></div>
   </section>
 
   <!-- 活动详情页（双视角：报名参会 / 主办方统计） -->
@@ -1146,7 +1166,7 @@
     </div>
   </section>
 </main>
-<footer>EventKit · 淄博商协会活动工具箱</footer>
+<footer>EventKit · 淄博社会组织活动工具箱</footer>
 
 <div class="sheet-mask" id="sheet-mask" onclick="closeSheet()"></div>
 <div class="sheet" id="sheet">
@@ -1636,10 +1656,13 @@ function calGridHtml(y, mo, dayMap){
     const ymd = `${y}-${p(mo)}-${p(d)}`;
     const evs = dayMap[ymd] || [];
     const isToday = ymd === today;
+    const todayTag = isToday ? '<span class="cal-today-tag">今日</span>' : '';
     if(!evs.length){
-      cells += `<div class="cal-cell ${isToday?'today':''}"><span class="cal-num">${d}</span></div>`;
+      cells += `<div class="cal-cell ${isToday?'today':''}"><span class="cal-num">${d}</span>${todayTag}</div>`;
     } else {
-      const multi = evs.length > 1;
+      const allInfo = evs.every(isInfoEvent);
+      const multi = evs.length > 1 && !allInfo;
+      const dayClass = multi ? 'multi' : (allInfo ? 'info' : 'has');
       const sel = boardDate === ymd;
       let dotHtml = '';
       if(myOrg){
@@ -1650,7 +1673,7 @@ function calGridHtml(y, mo, dayMap){
         }
       }
       const itemsHtml = evs.slice(0, 2).map(ev => `<span class="cal-ev">${esc(shortOrgName(ev.host))}</span>`).join('');
-      cells += `<button type="button" class="cal-cell ${multi?'multi':'has'} ${sel?'sel':''} ${isToday?'today':''}" onclick="selectBoardDate('${ymd}')">${dotHtml}<span class="cal-num">${d}</span><span class="cal-evts">${itemsHtml}</span></button>`;
+      cells += `<button type="button" class="cal-cell ${dayClass} ${sel?'sel':''} ${isToday?'today':''}" onclick="selectBoardDate('${ymd}')">${dotHtml}<span class="cal-num">${d}</span>${todayTag}<span class="cal-evts">${itemsHtml}</span></button>`;
     }
   }
   return `<div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="cal-grid">${cells}</div>`;
@@ -1680,7 +1703,7 @@ function renderScheduleBoard(sortedEvents, dayMap){
     return `<button type="button" class="month-tab ${boardMonth===ym?'on':''}" onclick="selectBoardMonth('${ym}')">${y}年${+mo}月 (${monthCounts[ym]}场)</button>`;
   }).join('')}</div>`;
 
-  const legendHtml = '<div class="cal-legend"><span><i style="background:#24693d"></i>本会已报</span><span><i style="background:#cfa968"></i>本会待回复</span><span><i style="background:#b84238"></i>同日多场</span><span><i style="background:#8a97a8"></i>灰点仅展示</span></div>';
+  const legendHtml = '<div class="cal-legend"><span><i style="background:#24693d"></i>本会已报</span><span><i style="background:#cfa968"></i>本会待回复</span><span><i style="background:#b84238"></i>同日多场</span><span><i class="sq" style="background:#dfe7f0;border:1px solid #9fb0c4"></i>仅展示</span></div>';
   let calHtml = '';
   if(boardMonth === 'all' && months.length){
     const blocks = months.map(ym=>{
@@ -1750,7 +1773,7 @@ function eventRowHtml(e, isConflict, idx){
   const meta = infoOnly ? `${esc(e.place)} · 信息展示` : `${esc(e.place)} · 已确认 ${rs.length} 家 ${people} 人`;
   const pills = `${infoOnly?'<span class="info-pill">信息展示</span>':''}${isConflict?'<span class="conflict-pill">同日撞期</span>':''}`;
   const right = infoOnly ? '<span class="my-tag todo">看信息 ›</span>' : `${myStatusTag(e.id)}<span class="evt-row-go">进入 ›</span>`;
-  return `<button type="button" class="evt-row" style="--i:${Math.min(idx||0,8)}" onclick="openEventSmart('${e.id}')">
+  return `<button type="button" class="evt-row${infoOnly?' is-info':''}" style="--i:${Math.min(idx||0,8)}" onclick="openEventSmart('${e.id}')">
     <div class="evt-row-date"><div class="md">${esc(md)}</div><div class="wt">${esc(wt)}</div></div>
     <div class="evt-row-body">
       <div class="evt-row-top"><span class="evt-row-host">${esc(e.host)}</span>${pills}</div>
