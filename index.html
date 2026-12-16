@@ -1228,9 +1228,17 @@ const SEED = {
   events: [
     {id:'e2', host:'淄博川渝商会', title:'“聚力同行，商耀未来”迎新晚会', time:'2027年1月1日 17:00', place:'北京路齐盛国际宾馆宴会厅3楼', intro:'岁月更迭，乡情愈厚。淄博川渝商会诚挚邀请各商协会会长、党支部书记、秘书长拨冗莅临盛会，共叙友谊，互鉴交流，同启新程，共迎新春。期待各位百忙之中抽空光临！', leaders:'会长 邹爱华', contactName:'吴洪祥', contactRole:'会务', contactPhone:'13573388234', contact:'吴洪祥（会务）13573388234 · 赖庆雄（秘书长）13864388877', email:'wuhongxiang11@126.com', hostCode:'8234', mon:'1月', day:'1', week:'星期五'},
     {id:'ehunan', host:'淄博湖南商会', title:'成立五周年盛典', time:'2026年12月26日 17:30', place:'中润大道唐庄酒店宴会厅', intro:'五载同心筑梦，湘商聚力前行！淄博市湖南商会成立五周年盛典，谨诚邀请各商协会同仁拨冗莅临盛会，欢聚一堂，共叙商协会深厚情谊，互鉴办会经验、交流发展思路，凝心聚力、抱团赋能，共启发展新征程！静候各商会会长大人和您的光临！', leaders:'会长 曾华生', contactName:'杨承风', contactRole:'秘书长', contactPhone:'13413414314', contact:'杨承风（秘书长）13413414314', email:'', hostCode:'3141', mon:'12月', day:'26', week:'星期六'},
-    {id:'e1', host:'淄博市五金机电商会', title:'2026 年会', time:'2026年12月24日 17:30', place:'宝山庄园', intro:'年终岁首，五金机电同仁共聚一堂。淄博市五金机电商会诚挚邀请各友好商协会会长、秘书长拨冗莅临本届年会，共叙情谊，同谋新篇。', leaders:'会长 王忠勇', contactName:'陈霆', contactRole:'秘书长', contactPhone:'13606431289', contact:'陈霆（秘书长）13606431289', email:'', hostCode:'1289', mon:'12月', day:'24', week:'星期四'}
+    {id:'e1', host:'淄博市五金机电商会', title:'2026 年会', time:'2026年12月24日 17:30', place:'宝山庄园', intro:'年终岁首，五金机电同仁共聚一堂。淄博市五金机电商会诚挚邀请各友好商协会会长、秘书长拨冗莅临本届年会，共叙情谊，同谋新篇。', leaders:'会长 王忠勇', contactName:'陈霆', contactRole:'秘书长', contactPhone:'13606431289', contact:'陈霆（秘书长）13606431289', email:'', hostCode:'1289', mon:'12月', day:'24', week:'星期四'},
+    {id:'envqk', host:'张店女企商会', title:'“同心筑新局 巾帼共成长”迎新晚会', time:'2026年12月27日 17:00', place:'北京路齐盛国际宾馆宴会厅3楼', intro:'张店区女企业家商会定于2026年12月27日（星期天）举办“同心筑新局 巾帼共成长”迎新晚会。诚挚邀请各商协会会长、秘书长拨冗莅临盛会，共叙友谊，互鉴交流，同启新程，共迎新春。期待各位百忙之中光临指导！', leaders:'会长 胡慢慢', contactName:'丁凤', contactRole:'秘书长', contactPhone:'15762886757', contact:'丁凤（秘书长）15762886757', email:'', hostCode:'6757', mon:'12月', day:'27', week:'星期天'}
   ],
-  regs: []
+  regs: [
+    {eventId:'envqk', org:'淄博内蒙古商会', status:'参加', count:2, p1:'', p2:'', attendees:'', people:[], lastPeople:[], note:'', changeNote:'', history:[{time:'12/16', action:'首次登记', summary:'参加 2人（待补全人员）'}]},
+    {eventId:'envqk', org:'淄博市标识行业商会', status:'参加', count:2, p1:'', p2:'', attendees:'', people:[], lastPeople:[], note:'', changeNote:'', history:[{time:'12/16', action:'首次登记', summary:'参加 2人（待补全人员）'}]},
+    {eventId:'envqk', org:'淄博市五金机电商会', status:'参加', count:2, p1:'陈霆 秘书长', p2:'', attendees:'陈霆 秘书长', people:[{name:'陈霆', role:'秘书长', phone:'136****1289'}], lastPeople:[{name:'陈霆', role:'秘书长', phone:'136****1289'}], note:'', changeNote:'', history:[{time:'12/16', action:'首次登记', summary:'参加 2人（陈霆 秘书长）'}]},
+    {eventId:'envqk', org:'淄博市黑龙江商会', status:'参加', count:2, p1:'', p2:'', attendees:'', people:[], lastPeople:[], note:'', changeNote:'', history:[{time:'12/16', action:'首次登记', summary:'参加 2人（待补全人员）'}]},
+    {eventId:'envqk', org:'淄博武城商会', status:'参加', count:2, p1:'齐章文 秘书长', p2:'', attendees:'齐章文 秘书长', people:[{name:'齐章文', role:'秘书长', phone:'189****5333'}], lastPeople:[{name:'齐章文', role:'秘书长', phone:'189****5333'}], note:'', changeNote:'', history:[{time:'12/16', action:'首次登记', summary:'参加 2人（齐章文 秘书长）'}]},
+    {eventId:'envqk', org:'淄博温州商会', status:'参加', count:2, p1:'', p2:'', attendees:'', people:[], lastPeople:[], note:'', changeNote:'', history:[{time:'12/16', action:'首次登记', summary:'参加 2人（待补全人员）'}]}
+  ]
 };
 
 let db = { events: [], regs: [] };
