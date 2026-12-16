@@ -1023,9 +1023,9 @@
 
       <!-- 报名登记 / 修改表单 -->
       <div class="card" id="reg-form-card">
-        <div class="sec-title"><span class="no">一</span><h2>商协会<span class="req">*</span></h2></div>
+        <div class="sec-title"><span class="no">一</span><h2>商协会等组织<span class="req">*</span></h2></div>
         <button type="button" class="picker" id="org-picker" onclick="openSheet('reg')">
-          <span id="org-picker-text" class="ph">选择商协会</span><span class="chev">▾</span>
+          <span id="org-picker-text" class="ph">选择商协会等组织</span><span class="chev">▾</span>
         </button>
 
         <div class="sec-title"><span class="no">二</span><h2>回复状态<span class="req">*</span></h2></div>
@@ -1155,9 +1155,9 @@
     <div class="card">
       <div class="sec-title"><span class="no">会</span><h2>建立 / 核对商会信息</h2></div>
       <p class="muted" style="margin-bottom:14px;line-height:1.55">确认会长、秘书长等默认出席人，报名活动时自动带出。</p>
-      <label>商协会<span class="req">*</span></label>
+      <label>商协会等组织<span class="req">*</span></label>
       <button type="button" class="picker" id="profile-org-picker" onclick="openSheet('profile')">
-        <span id="profile-org-text" class="ph">选择商协会</span><span class="chev">▾</span>
+        <span id="profile-org-text" class="ph">选择商协会等组织</span><span class="chev">▾</span>
       </button>
       <div id="profile-members-box" style="margin-top:12px"></div>
       <button type="button" class="btn-line" style="margin-top:12px" onclick="addProfileMember()">＋ 添加负责人</button>
@@ -1855,7 +1855,7 @@ function openEvent(id){
   } else {
     selOrg = '';
     const t = document.getElementById('org-picker-text');
-    t.textContent = '点击选择商协会'; t.classList.add('ph');
+    t.textContent = '点击选择商协会等组织'; t.classList.add('ph');
     resetForm();
   }
   // 如果当前商协会正是本场主办方，默认进入主办方统计视角；否则进入报名参会视角
@@ -2248,7 +2248,7 @@ function removeProfileMember(idx){
   renderProfileMembers(cur);
 }
 async function saveOrgProfile(){
-  if(!profileOrg){ toast('请先选择商协会'); openSheet('profile'); return; }
+  if(!profileOrg){ toast('请先选择商协会等组织'); openSheet('profile'); return; }
   const rows = getProfileMemberInputs();
   for(const r of rows){
     if(r.phone && !/^1[3-9]\d{9}$/.test(r.phone)){
