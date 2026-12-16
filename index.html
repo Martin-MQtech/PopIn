@@ -179,10 +179,6 @@
   .setup-actions .btn{margin-top:0;padding:12px 16px;font-size:14.5px;letter-spacing:.02em;text-indent:0}
   .setup-actions .btn-line{width:auto;flex:0 0 auto;padding:11px 15px;font-size:13.5px}
 
-  .list-step-head{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
-    margin:6px 2px 12px;font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.015em;
-  }
   .toolbox-nav{
     display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:2px 0 14px;
   }
@@ -209,16 +205,6 @@
   }
   .toolbox-item.active .tb-ico{background:var(--navy);color:#e5c891;border-color:var(--navy)}
   .toolbox-item.soon{opacity:.72}
-  .toolbox-intro{
-    background:linear-gradient(180deg,rgba(255,252,245,.96) 0%,#ffffff 100%);
-    border:1px solid rgba(199,160,93,.38);border-radius:var(--radius-lg);
-    padding:15px 16px 14px;margin-bottom:14px;
-    box-shadow:0 8px 24px -6px rgba(158,119,56,.10),0 1px 2px rgba(15,23,42,.04);
-  }
-  .toolbox-intro h2{font-size:16px;font-weight:700;color:var(--ink);line-height:1.4;letter-spacing:-.01em}
-  .toolbox-intro .tb-en{font-size:10px;font-weight:700;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-top:2px}
-  .toolbox-intro p{font-size:13.5px;color:var(--ink-soft);line-height:1.68;margin-top:8px}
-  .toolbox-intro p b{color:var(--ink);font-weight:600}
   .evt-intro{
     margin-top:10px;padding:10px 12px;background:var(--soft);
     border:1px solid var(--line);border-radius:var(--radius-sm);
@@ -971,11 +957,9 @@
 <main>
   <!-- 活动列表页 -->
   <section id="view-list">
-    <div class="toolbox-intro">
-      <h2>淄博商协会活动工具箱</h2>
-      <div class="tb-en">EventKit</div>
-      <p>为商协会秘书长共办一场活动而设：一处看清<b>排期防撞期</b>，一键发出<b>邀约通知</b>，各商协会实名<b>报名登记</b>，主办方统一<b>签到统计、名册导出</b>。微信内点开即用，无需下载。目前先打磨跑流程，选定几场活动试行，欢迎各友好商协会秘书长反馈使用感受，共同完善。</p>
-    </div>
+    <div id="schedule-board"></div>
+    <div id="events"><div class="loading">正在载入活动 …</div></div>
+    <div id="my-setup-wrap"></div>
     <nav class="toolbox-nav" aria-label="活动工具箱">
       <button type="button" class="toolbox-item active" onclick="document.getElementById('schedule-board').scrollIntoView({behavior:'smooth',block:'start'})">
         <span class="tb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v4M16 3v4"/></svg></span>
@@ -998,10 +982,6 @@
         <span class="tb-name">活动资料</span><span class="tb-sub">筹备中</span>
       </span>
     </nav>
-    <div id="my-setup-wrap"></div>
-    <div class="list-step-head" id="list-step-head"><span id="list-step-title">活动排期</span></div>
-    <div id="schedule-board"></div>
-    <div id="events"><div class="loading">正在载入活动 …</div></div>
   </section>
 
   <!-- 活动详情页（双视角：报名参会 / 主办方统计） -->
@@ -1406,9 +1386,7 @@ function isOrgProfileConfirmed(org){
 
 function updateMyOrgBar(){
   const wrap = document.getElementById('my-setup-wrap');
-  const titleEl = document.getElementById('list-step-title');
   if(!wrap) return;
-  if(titleEl) titleEl.textContent = '活动排期';
   const orgIcon = '<svg class="ms-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 11h1M14 11h1M9 15h1M14 15h1"/></svg>';
   const pickPill = '<span class="ms-pill">选择<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6.2L8 3.2l3 3"/><path d="M5 9.8L8 12.8l3-3"/></svg></span>';
   if(!myOrg){
