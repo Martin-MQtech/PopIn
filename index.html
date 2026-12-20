@@ -300,7 +300,19 @@
     border-color:rgba(90,112,138,.32);color:#33475f;cursor:pointer;
   }
   .cal-cell.info .cal-ev{background:rgba(51,71,95,.10);color:#33475f}
-  .cal-cell.has:active,.cal-cell.multi:active,.cal-cell.info:active{transform:scale(.92)}
+  .cal-cell.today-ev{
+    background:linear-gradient(180deg,#fff3d6 0%,#ffe4ad 100%);
+    border-color:rgba(217,164,65,.72);color:#6d4a0d;cursor:pointer;
+  }
+  .cal-cell.today-ev .cal-num{color:#6d4a0d}
+  .cal-cell.today-ev .cal-ev{background:rgba(160,105,15,.16);color:#6d4a0d}
+  .cal-cell.past{
+    background:linear-gradient(180deg,#f4f5f7 0%,#eceef1 100%);
+    border-color:rgba(15,23,42,.08);color:#98a0ac;cursor:pointer;
+  }
+  .cal-cell.past .cal-num{color:#98a0ac}
+  .cal-cell.past .cal-ev{background:rgba(15,23,42,.06);color:#8a93a0}
+  .cal-cell.has:active,.cal-cell.multi:active,.cal-cell.info:active,.cal-cell.today-ev:active,.cal-cell.past:active{transform:scale(.92)}
   .cal-cell.sel{
     border:1.5px solid var(--navy);background:#eef4fa;
     box-shadow:0 4px 12px rgba(15,36,58,.15);transform:scale(1.02);
@@ -357,6 +369,16 @@
   .evt-row.is-info .evt-row-date{background:#fff;border-color:rgba(90,112,138,.22)}
   .evt-row.is-info .evt-row-host{color:#4c627d}
   .evt-row.is-info .evt-row-title{color:#26384d}
+  .evt-row.is-today{
+    background:linear-gradient(180deg,#fffaf0 0%,#fff0cf 100%);
+    border-color:rgba(217,164,65,.55);
+  }
+  .evt-row.is-today:active{background:#ffe9bd}
+  .evt-row.is-today .evt-row-date{background:#fff;border-color:rgba(217,164,65,.42)}
+  .evt-row.is-past{background:#f7f7f9;border-color:rgba(15,23,42,.06)}
+  .evt-row.is-past:active{background:#f0f1f4}
+  .evt-row.is-past .evt-row-date{background:#f1f2f4;border-color:rgba(15,23,42,.06)}
+  .evt-row.is-past .evt-row-date .md,.evt-row.is-past .evt-row-host,.evt-row.is-past .evt-row-title,.evt-row.is-past .evt-row-meta{color:#9aa1aa}
   .evt-row-date{
     flex:0 0 60px;text-align:center;
     background:linear-gradient(180deg,#f8f9fb 0%,#f1f3f6 100%);
@@ -373,6 +395,8 @@
     background:#fff1f0;color:var(--danger);border:1px solid rgba(217,56,41,.22);font-weight:600;
   }
   .info-pill{font-size:10.5px;padding:1px 7px;border-radius:999px;background:#eef2f7;color:var(--navy);border:1px solid rgba(15,23,42,.14);font-weight:600}
+  .today-pill{font-size:10.5px;padding:1px 7px;border-radius:999px;background:#c7a05d;color:#fff;border:1px solid #b8904d;font-weight:700}
+  .past-pill{font-size:10.5px;padding:1px 7px;border-radius:999px;background:#e9ebee;color:#8a93a0;border:1px solid #d5d9de;font-weight:600}
   .info-row{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
   .info-row:last-child{border-bottom:none}
   .info-k{flex:0 0 64px;color:var(--muted);font-size:13px;font-weight:600;padding-top:1px}
@@ -1067,7 +1091,7 @@
           <button type="button" class="host-auth-btn" id="host-auth-btn" onclick="toggleHostUnlock()">主办方验证</button>
         </div>
         <div class="host-unlock-box hidden" id="host-unlock-box">
-          <input id="host-code-input" type="password" inputmode="numeric" placeholder="主办方查看码（默认联系人手机后4位）">
+          <input id="host-code-input" type="password" inputmode="numeric" placeholder="主办方查看码（默认联系人手机后4位）" onkeydown="if(event.key==='Enter')verifyHostCode()">
           <button type="button" onclick="verifyHostCode()">验证</button>
         </div>
 
@@ -1254,8 +1278,9 @@ const ORG_DIR = {
 const SEED = {
   events: [
     {id:'e2', host:'淄博川渝商会', title:'“聚力同行，商耀未来”迎新晚会', time:'2027年1月1日 17:00', place:'北京路齐盛国际宾馆宴会厅3楼', intro:'岁月更迭，乡情愈厚。淄博川渝商会诚挚邀请各商协会会长、党支部书记、秘书长拨冗莅临盛会，共叙友谊，互鉴交流，同启新程，共迎新春。期待各位百忙之中抽空光临！', leaders:'会长 邹爱华', contactName:'吴洪祥', contactRole:'会务', contactPhone:'13573388234', contact:'吴洪祥（会务）13573388234 · 赖庆雄（秘书长）13864388877', email:'wuhongxiang11@126.com', hostCode:'8234', mon:'1月', day:'1', week:'星期五'},
-    {id:'ehunan', host:'淄博湖南商会', title:'成立五周年盛典', time:'2026年12月26日 17:30', place:'中润大道唐庄酒店宴会厅', intro:'五载同心筑梦，湘商聚力前行！淄博市湖南商会成立五周年盛典，谨诚邀请各商协会同仁拨冗莅临盛会，欢聚一堂，共叙商协会深厚情谊，互鉴办会经验、交流发展思路，凝心聚力、抱团赋能，共启发展新征程！静候各商会会长大人和您的光临！', leaders:'会长 曾华生', contactName:'杨承风', contactRole:'秘书长', contactPhone:'13413414314', contact:'杨承风（秘书长）13413414314', email:'', hostCode:'3141', mon:'12月', day:'26', week:'星期六'},
+    {id:'ehunan', host:'淄博湖南商会', title:'成立五周年盛典', time:'2026年12月26日 17:30', place:'中润大道唐庄酒店宴会厅', intro:'五载同心筑梦，湘商聚力前行！淄博市湖南商会成立五周年盛典，谨诚邀请各商协会同仁拨冗莅临盛会，欢聚一堂，共叙商协会深厚情谊，互鉴办会经验、交流发展思路，凝心聚力、抱团赋能，共启发展新征程！静候各商会会长大人和您的光临！', leaders:'会长 曾华生', contactName:'杨承风', contactRole:'秘书长', contactPhone:'13413414314', contact:'杨承风（秘书长）13413414314', email:'', hostCode:'4314', mon:'12月', day:'26', week:'星期六'},
     {id:'e1', host:'淄博市五金机电商会', title:'2026 年会', time:'2026年12月24日 17:30', place:'宝山庄园', intro:'年终岁首，五金机电同仁共聚一堂。淄博市五金机电商会诚挚邀请各友好商协会会长、秘书长拨冗莅临本届年会，共叙情谊，同谋新篇。', leaders:'会长 王忠勇', contactName:'陈霆', contactRole:'秘书长', contactPhone:'13606431289', contact:'陈霆（秘书长）13606431289', email:'', hostCode:'1289', mon:'12月', day:'24', week:'星期四'},
+    {id:'eqingqi27', host:'张店青企商会', title:'“聚青年、谋新篇、共致远”2027 迎春晚会', time:'2026年12月20日 17:30—21:00', place:'海悦瑞景大酒店一楼瑞景厅', intro:'诚挚邀请您参加张店区青年企业家商会“聚青年、谋新篇、共致远”2027 迎春晚会。这既是一场辞旧迎新的家宴，也是青年企业家凝聚共识、共话发展的盛会。期待与您相聚，共叙情谊、共谋发展。烦请您回复是否出席，方便我们提前安排席位，感谢您的支持！', leaders:'会长 邢桂宾', contactName:'毕清林', contactRole:'秘书长', contactPhone:'18560929991', contact:'毕清林（秘书长）18560929991', email:'', hostCode:'9991', mon:'12月', day:'20', week:'星期日'},
     {id:'envqk', host:'张店女企商会', title:'“同心筑新局 巾帼共成长”迎新晚会', time:'2026年12月27日 17:00', place:'北京路齐盛国际宾馆宴会厅3楼', intro:'张店区女企业家商会定于2026年12月27日（星期天）举办“同心筑新局 巾帼共成长”迎新晚会。诚挚邀请各商协会会长、秘书长拨冗莅临盛会，共叙友谊，互鉴交流，同启新程，共迎新春。期待各位百忙之中光临指导！', leaders:'会长 胡慢慢', contactName:'丁凤', contactRole:'秘书长', contactPhone:'15762886757', contact:'丁凤（秘书长）15762886757', email:'', hostCode:'6757', mon:'12月', day:'27', week:'星期天'},
     {id:'ealumni27', host:'山东大学淄博校友会', title:'山东大学淄博校友2027年会', time:'2027年1月10日', place:'山东齐盛国际宾馆', intro:'时序向晚，岁将收官。扬浩然正气，赴山海新程，校友会诚邀各位校友参加淄博校友2027年会！', leaders:'', contactName:'', contactRole:'', contactPhone:'', contact:'', email:'', hostCode:'8888', kind:'info', linkUrl:'https://p.baominggongju.com/detail?eid=6b1153fb528c0dff37f82850', mon:'1月', day:'10', week:'星期日'}
   ],
@@ -1362,7 +1387,58 @@ function maskPhone(p){
   if(/^1[3-9]\d{9}$/.test(s)) return s.slice(0,3) + '****' + s.slice(7);
   return s ? '已登记（验证后查看）' : '';
 }
-function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2200); }
+let _toastTimer = null;
+function toast(t){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = t;
+  el.classList.add('show');
+  if(_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(()=>{ el.classList.remove('show'); _toastTimer = null; }, 2200);
+}
+function copyToClipboard(text, okMsg){
+  const fallback = ()=>{
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      document.body.removeChild(ta);
+      if(ok){ toast(okMsg); return; }
+    }catch(e){}
+    prompt('请长按或复制以下内容：', text);
+  };
+  if(navigator.clipboard && typeof navigator.clipboard.writeText === 'function'){
+    navigator.clipboard.writeText(text).then(()=>toast(okMsg)).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+function eventShareUrl(id){
+  try{
+    const u = new URL(location.href);
+    u.searchParams.set('event', id);
+    return u.toString();
+  }catch(e){
+    return location.href.split('#')[0].split('?')[0] + '?event=' + encodeURIComponent(id);
+  }
+}
+function copyEventLink(){
+  if(!curEvent) return;
+  copyToClipboard(eventShareUrl(curEvent.id), '已复制本场链接，可发群直达');
+}
+function syncUrlEvent(id){
+  if(!/^https?:$/i.test(location.protocol) || !history.replaceState) return;
+  try{
+    const u = new URL(location.href);
+    if(id) u.searchParams.set('event', id);
+    else u.searchParams.delete('event');
+    history.replaceState(null, '', u.toString());
+  }catch(e){}
+}
 function playAnim(el, cls){
   if(!el) return;
   el.classList.remove(cls);
@@ -1387,12 +1463,14 @@ function syncSlider(container, instant){
 function syncAllSliders(instant){
   syncSlider(document.getElementById('role-switch'), instant);
   syncSlider(document.getElementById('f-status'), instant);
+  syncSlider(document.getElementById('n-type-seg'), instant);
   syncSlider(document.querySelector('#schedule-board .month-tabs'), instant);
 }
 function show(id){
   ['view-list','view-detail','view-info','view-new','view-org-profile'].forEach(v=>document.getElementById(v).classList.toggle('hidden', v!==id));
   const hp = document.getElementById('hdr-pub-btn');
   if(hp) hp.classList.toggle('hidden', id==='view-new');
+  if(id==='view-list') syncUrlEvent('');
   playAnim(document.getElementById(id), 'view-anim');
   window.scrollTo(0,0);
   if(id==='view-list') renderList();
@@ -1464,7 +1542,7 @@ async function loadData(){
     for(const e of SEED.events){
       const c = await api('Event','POST',{host:e.host,title:e.title,time:e.time,place:e.place,intro:e.intro||'',leaders:e.leaders||'',contactName:e.contactName||'',contactRole:e.contactRole||'',contactPhone:e.contactPhone||'',contact:e.contact,hostCode:e.hostCode,kind:e.kind||'',linkUrl:e.linkUrl||'',mon:e.mon,day:e.day,week:e.week});
       for(const r of SEED.regs.filter(x=>x.eventId===e.id))
-        await api('Reg','POST',{eventId:c.objectId,org:r.org,status:r.status,count:r.count,p1:r.p1,p2:r.p2,attendees:r.attendees,people:r.people,note:''});
+        await api('Reg','POST',{eventId:c.objectId,org:r.org,status:r.status,count:r.count,p1:r.p1,p2:r.p2,attendees:r.attendees,people:r.people,lastPeople:r.lastPeople||[],note:r.note||'',changeNote:r.changeNote||'',history:r.history||[]});
     }
     return loadData();
   }
@@ -1555,7 +1633,8 @@ function openInfoEvent(id){
   document.getElementById('info-body').innerHTML =
     rows.join('') +
     `<p class="muted" style="margin-top:12px;line-height:1.55">本页仅作日历展示与查询，报名请通过原邀约链接完成，系统内不登记。</p>` +
-    linkHtml;
+    `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${linkHtml ? linkHtml : ''}<button type="button" class="btn-sm" style="margin-top:14px" onclick="copyEventLink()">复制本页链接</button></div>`;
+  syncUrlEvent(ev.id);
   show('view-info');
 }
 let newEventType = 'reg';
@@ -1588,7 +1667,7 @@ function eventCard(e, withBtn){
         <div class="evt-title">${esc(e.title)}</div>
         <div class="evt-meta">时间：<b>${esc(e.time)}</b><br>地点：<b>${esc(e.place)}</b>${leaders?'<br>主办：<b>'+esc(leaders)+'</b>':''}${contactHtml?'<br>联系：<b>'+contactHtml+'</b>':''}${e.email?'<br>邮箱：<b>'+esc(e.email)+'</b>':''}</div>
         ${e.intro?`<div class="evt-intro">${esc(e.intro)}</div>`:''}
-        ${!withBtn ? `<button type="button" class="btn-sm" onclick="copyEventBrief()">复制活动时间地点</button>` : ''}
+        ${!withBtn ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-sm" onclick="copyEventBrief()">复制活动信息</button><button type="button" class="btn-sm" onclick="copyEventLink()">复制本场链接</button></div>` : ''}
       </div>
     </div>
     <div class="stats">
@@ -1613,10 +1692,61 @@ function eventDateMeta(e){
   return { ym:`${y}-${p(mo)}`, ymd:`${y}-${p(mo)}-${p(d)}`, year:y, month:mo, day:d, clock:m[4]||'', week:w };
 }
 
+const SHORT_ORG_NAMES = {
+  '淄博江西商会':'江西商会',
+  '淄博市五金机电商会':'五金机电',
+  '淄博市机电商会':'机电商会',
+  '淄博市五金商会':'五金商会',
+  '淄博温州商会':'温州商会',
+  '淄博鲁西南商会':'鲁西南商',
+  '淄博江苏商会':'江苏商会',
+  '淄博内蒙古商会':'内蒙商会',
+  '淄博徽商商会':'淄博徽商',
+  '淄博楚商商会':'淄博楚商',
+  '淄博晋商商会':'淄博晋商',
+  '淄博菏泽商会':'菏泽商会',
+  '淄博川渝商会':'川渝商会',
+  '淄博河南商会':'河南商会',
+  '淄博吉林商会':'吉林商会',
+  '淄博河北商会':'河北商会',
+  '淄博黑龙江商会':'龙江商会',
+  '淄博滨州商会':'滨州商会',
+  '淄博湖南商会':'湖南商会',
+  '淄博福建商会':'福建商会',
+  '淄博陕西商会':'陕西商会',
+  '淄博装备制造协会':'装备制造',
+  '淄博专线物流协会':'专线物流',
+  '淄博教练型企业家协会':'教练企协',
+  '淄博市中小企商会':'市中小企',
+  '淄博市旗袍协会':'旗袍协会',
+  '张店女企商会':'张店女企',
+  '张店青企商会':'张店青企',
+  '张店区标识商会':'张店标识',
+  '张店中小企商会':'张店中小',
+  '张店公园街道商会':'公园街道',
+  '淄博高新区中小企业商会':'高新中小',
+  '张店区物流协会':'张店物流',
+  '淄博市日照商会':'日照商会',
+  '淄博市技术经理人协会':'技术经理',
+  '淄博市临沂商会':'临沂商会',
+  '淄博市标识行业商会':'标识行业',
+  '淄博武城商会':'武城商会',
+  '淄博聊城商会':'聊城商会',
+  '张店区沂南商会':'沂南商会',
+  '淄博市氢能产业商会':'氢能产业',
+  '淄博市妇女就业创业协会':'妇女就业',
+  '淄博市园林协会':'园林协会',
+  '淄博市临朐商会':'临朐商会',
+  '淄博市德州商会':'德州商会',
+  '山东大学淄博校友会':'山大校友'
+};
 function shortOrgName(name){
-  let s = String(name||'').replace(/^淄博市?|^张店区?|^高新区/,'').replace(/商协会$|商会$|协会$/,'');
-  if(!s) s = String(name||'');
-  return s.length > 4 ? s.slice(0,4) : s;
+  if(SHORT_ORG_NAMES[name]) return SHORT_ORG_NAMES[name];
+  const full = String(name||'').replace(/^淄博市?|^张店区?|^高新区/,'');
+  let core = full.replace(/商协会$|商会$|协会$/,'');
+  if(core.length < 4 && full.length >= 4) core = full;
+  if(!core) core = String(name||'');
+  return core.length > 4 ? core.slice(0,4) : core;
 }
 
 function todayYmd(){
@@ -1666,7 +1796,8 @@ function calGridHtml(y, mo, dayMap){
     } else {
       const allInfo = evs.every(isInfoEvent);
       const multi = evs.length > 1 && !allInfo;
-      const dayClass = multi ? 'multi' : (allInfo ? 'info' : 'has');
+      const isPastDay = ymd < today;
+      const dayClass = isToday ? 'today-ev' : (isPastDay ? 'past' : (multi ? 'multi' : (allInfo ? 'info' : 'has')));
       const sel = boardDate === ymd;
       let dotHtml = '';
       if(myOrg){
@@ -1676,7 +1807,8 @@ function calGridHtml(y, mo, dayMap){
           dotHtml = `<span class="cal-dot ${allJoined ? 'ok' : 'todo'}"></span>`;
         }
       }
-      const itemsHtml = evs.slice(0, 2).map(ev => `<span class="cal-ev">${esc(shortOrgName(ev.host))}</span>`).join('');
+      const moreHtml = evs.length > 2 ? `<span class="cal-ev" style="background:rgba(217,56,41,.12);color:#9f2419">+${evs.length - 2}场</span>` : '';
+      const itemsHtml = evs.slice(0, 2).map(ev => `<span class="cal-ev">${esc(shortOrgName(ev.host))}</span>`).join('') + moreHtml;
       cells += `<button type="button" class="cal-cell ${dayClass} ${sel?'sel':''} ${isToday?'today':''}" onclick="selectBoardDate('${ymd}')">${dotHtml}<span class="cal-num">${d}</span>${todayTag}<span class="cal-evts">${itemsHtml}</span></button>`;
     }
   }
@@ -1708,7 +1840,7 @@ function renderScheduleBoard(sortedEvents, dayMap){
     return `<button type="button" class="month-tab ${boardMonth===ym?'on':''}" onclick="selectBoardMonth('${ym}')">${+mo}月 (${monthCounts[ym]}场)</button>`;
   }).join('')}</div>`;
 
-  const legendHtml = '<div class="cal-legend"><span><i style="background:#24693d"></i>本会已报</span><span><i style="background:#cfa968"></i>本会待回复</span><span><i style="background:#b84238"></i>同日多场</span><span><i class="sq" style="background:#dfe7f0;border:1px solid #9fb0c4"></i>仅展示</span></div>';
+  const legendHtml = '<div class="cal-legend"><span><i style="background:#24693d"></i>本会已报</span><span><i style="background:#cfa968"></i>本会待回复</span><span><i style="background:#b84238"></i>同日多场</span><span><i class="sq" style="background:#dfe7f0;border:1px solid #9fb0c4"></i>仅展示</span><span><i class="sq" style="background:#ffe4ad;border:1px solid #d9a441"></i>今日活动</span><span><i class="sq" style="background:#eceef1;border:1px solid #cfd4db"></i>已结束</span></div>';
   let calHtml = '';
   let calYm = '';
   if(boardMonth === 'all' && months.length){
@@ -1759,14 +1891,17 @@ function renderScheduleBoard(sortedEvents, dayMap){
 function eventRowHtml(e, isConflict, idx){
   const dm = e._dm;
   const infoOnly = isInfoEvent(e);
+  const today = todayYmd();
+  const isToday = !!dm.ymd && dm.ymd === today;
+  const isPast = !!dm.ymd && dm.ymd < today;
   const rs = regsOf(e.id).filter(r=>r.status==='参加');
   const people = rs.reduce((a,r)=>a+(+r.count||0),0);
   const md = dm.month ? `${dm.month}/${dm.day}` : (e.day || '活动');
   const wt = [dm.week, dm.clock].filter(Boolean).join(' ');
   const meta = infoOnly ? `${esc(e.place)} · 信息展示` : `${esc(e.place)} · 已确认 ${rs.length} 家 ${people} 人`;
-  const pills = `${infoOnly?'<span class="info-pill">信息展示</span>':''}${isConflict?'<span class="conflict-pill">同日撞期</span>':''}`;
+  const pills = `${isToday?'<span class="today-pill">今日</span>':''}${isPast?'<span class="past-pill">已结束</span>':''}${infoOnly?'<span class="info-pill">信息展示</span>':''}${isConflict?'<span class="conflict-pill">同日撞期</span>':''}`;
   const right = infoOnly ? '<span class="my-tag todo">看信息 ›</span>' : `${myStatusTag(e.id)}<span class="evt-row-go">进入 ›</span>`;
-  return `<button type="button" class="evt-row${infoOnly?' is-info':''}" style="--i:${Math.min(idx||0,8)}" onclick="openEventSmart('${e.id}')">
+  return `<button type="button" class="evt-row${infoOnly?' is-info':''}${isToday?' is-today':''}${isPast?' is-past':''}" style="--i:${Math.min(idx||0,8)}" onclick="openEventSmart('${e.id}')">
     <div class="evt-row-date"><div class="md">${esc(md)}</div><div class="wt">${esc(wt)}</div></div>
     <div class="evt-row-body">
       <div class="evt-row-top"><span class="evt-row-host">${esc(e.host)}</span>${pills}</div>
@@ -1859,6 +1994,7 @@ function openEvent(id){
     resetForm();
   }
   // 如果当前商协会正是本场主办方，默认进入主办方统计视角；否则进入报名参会视角
+  syncUrlEvent(curEvent.id);
   switchTab(myOrg && myOrg === curEvent.host ? 'host' : 'reg');
   show('view-detail');
 }
@@ -1908,10 +2044,12 @@ function renderMyConfirmCard(){
   }
   const editLabel = exist.status === '已取消' ? '重新报名' : (incomplete ? '补全人员' : '修改报名');
   const canCancel = exist.status === '参加' || exist.status === '待定';
+  const showPhoneVerifyBtn = exist.status === '参加' && !canSeeFullPhone(curEvent.id, exist.org) && needsOrgVerify(curEvent.id, exist.org) && Array.isArray(exist.people) && exist.people.some(p=>p.phone||p.contact);
   wrap.className = 'confirm-card ' + cls;
   wrap.innerHTML = `
     <div class="confirm-head">
       <div class="confirm-status">${statusText}</div>
+      ${showPhoneVerifyBtn ? `<button type="button" class="btn-sm" style="margin-top:0" onclick="requestOrgAction('viewPhone')">看完整号码</button>` : ''}
     </div>
     <div class="confirm-org">${esc(exist.org)}</div>
     ${peopleHtml}
@@ -1925,16 +2063,16 @@ function renderMyConfirmCard(){
     </div>
     ${canCancel ? `<div class="confirm-cancel-wrap"><button type="button" class="confirm-cancel-link" onclick="requestOrgAction('cancel')">行程有变？取消本次参会</button></div>` : ''}
     <div id="org-verify-box" class="org-guard-box hidden">
-      <div class="og-tip">为防止误改其他商协会报名，请输入<b>本商会秘书长</b>手机号后 4 位（见通讯录与活动介绍已公布号码），验证通过后可查看本商会报名信息：</div>
+      <div class="og-tip">请输入<b>本商会秘书长</b>或已登记出席人手机号后 4 位，验证通过后可查看本商会完整号码或继续取消操作：</div>
       <div class="org-guard-row">
-        <input id="org-verify-input" type="tel" inputmode="numeric" maxlength="4" placeholder="输入手机号后 4 位">
+        <input id="org-verify-input" type="tel" inputmode="numeric" maxlength="4" placeholder="输入手机号后 4 位" onkeydown="if(event.key==='Enter')verifyOrgCode()">
         <button type="button" onclick="verifyOrgCode()">验证</button>
       </div>
     </div>
     <div id="org-cancel-box" class="org-guard-box hidden">
       <div class="og-tip">取消后不会删除原记录，将在名单中标明<b>「已取消 · 有变更」</b>并留存以下备注，后续行程有变仍可重新报名：</div>
       <div class="org-guard-row">
-        <input id="org-cancel-reason" placeholder="填写取消原因（如：临时出差，无法出席）">
+        <input id="org-cancel-reason" placeholder="填写取消原因（如：临时出差，无法出席）" onkeydown="if(event.key==='Enter')confirmCancelReg()">
         <button type="button" class="danger" onclick="confirmCancelReg()">确认取消</button>
       </div>
     </div>`;
@@ -1947,8 +2085,8 @@ function requestOrgAction(action){
   const vBox = document.getElementById('org-verify-box');
   const cBox = document.getElementById('org-cancel-box');
   if(cBox) cBox.classList.add('hidden');
-  // 日常修改/补全直接放行（旧记录自动灰显留痕）；仅极少见的「取消参会」需手机后4位防误操作
-  if(action === 'cancel' && needsOrgVerify(curEvent.id, selOrg)){
+  // 日常修改/补全直接放行（旧记录自动灰显留痕）；查看完整号码与取消参会需手机后4位验证
+  if((action === 'cancel' || action === 'viewPhone') && needsOrgVerify(curEvent.id, selOrg)){
     if(vBox){
       vBox.classList.remove('hidden');
       const inp = document.getElementById('org-verify-input');
@@ -1968,7 +2106,7 @@ function verifyOrgCode(){
     const vBox = document.getElementById('org-verify-box');
     if(vBox) vBox.classList.add('hidden');
     toast('本会身份核验通过');
-    runOrgAction(pendingGuardAction || 'edit');
+    runOrgAction(pendingGuardAction || 'viewPhone');
   } else {
     toast('手机号后 4 位不匹配，请核对本会出席人或秘书长号码');
   }
@@ -1982,6 +2120,9 @@ function runOrgAction(action){
       const inp = document.getElementById('org-cancel-reason');
       if(inp){ inp.value = ''; inp.focus(); }
     }
+  } else if(action === 'viewPhone'){
+    renderMyConfirmCard();
+    if(curTab === 'host') renderRegs();
   } else {
     openEditForm();
   }
@@ -2203,7 +2344,7 @@ function renderProfileMembers(list){
   const box = document.getElementById('profile-members-box');
   box.innerHTML = list.map((m,i)=>{
     const isOther = m.role === '其他';
-    const titleTag = i===0 ? '核心职务 · 会长' : (i===1 ? '核心职务 · 秘书长（公开用于会务联系）' : (i===2 ? '核心职务 · 党支部书记（按需填写）' : `常驻负责人 ${i+1}`));
+    const titleTag = i===0 ? '核心职务 · 会长' : (i===1 ? '核心职务 · 秘书长' : (i===2 ? '核心职务 · 党支部书记（按需填写）' : `常驻负责人 ${i+1}`));
     return `<div class="person-box" data-core="${m.core?'1':'0'}">
       <div class="person-head">${titleTag}</div>
       <div class="person-grid">
@@ -2716,9 +2857,8 @@ async function createEvent(){
 
 function copyEventBrief(){
   const leaders = curEvent.leaders || (ORG_DIR[curEvent.host] ? ORG_DIR[curEvent.host].leaders : '');
-  const text = `【${curEvent.host} · ${curEvent.title}】\n时间：${curEvent.time}\n地点：${curEvent.place}${leaders?'\n主办：'+leaders:''}${curEvent.contact?'\n联系：'+curEvent.contact:''}${curEvent.email?'\n邮箱：'+curEvent.email:''}`;
-  if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast('已复制活动会务信息'));
-  else prompt('复制下面文本：', text);
+  const text = `【${curEvent.host} · ${curEvent.title}】\n时间：${curEvent.time}\n地点：${curEvent.place}${leaders?'\n主办：'+leaders:''}${curEvent.contact?'\n联系：'+curEvent.contact:''}${curEvent.email?'\n邮箱：'+curEvent.email:''}\n报名直达：${eventShareUrl(curEvent.id)}`;
+  copyToClipboard(text, '已复制活动信息');
 }
 
 function copyRemindText(){
@@ -2729,10 +2869,10 @@ function copyRemindText(){
     '',
     ...inc.map((r,i)=>`${i+1}. ${r.org}（已报${r.count}人）`),
     '',
+    `直达链接：${eventShareUrl(curEvent.id)}`,
     '辛苦各位秘书长，感谢支持！'
   ].join('\n');
-  if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast(`已复制提醒文本（共 ${inc.length} 家待补全）`));
-  else prompt('复制下面文本：', text);
+  copyToClipboard(text, `已复制提醒文本（共 ${inc.length} 家待补全）`);
 }
 
 function copyText(){
@@ -2743,9 +2883,8 @@ function copyText(){
       const names = fmtAttendees(r);
       return `${i+1}. ${r.org} ${r.count}人${names?'（'+names+'）':''}`;
     }),
-    '',`共 ${rs.length} 家、${people} 人`].join('\n');
-  if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast('已复制，可粘贴回微信群'));
-  else prompt('复制下面文本：', text);
+    '',`共 ${rs.length} 家、${people} 人`, `报名链接：${eventShareUrl(curEvent.id)}`].join('\n');
+  copyToClipboard(text, '已复制，可粘贴回微信群');
 }
 
 function exportCsv(){
@@ -2753,15 +2892,31 @@ function exportCsv(){
   const rows = [['商协会','回复','人数','出席人员（姓名与职务）', unlocked ? '出席人完整电话' : '出席人电话（脱敏）', '变更次数', '最新变更记录', '备注'],
     ...regsOf(curEvent.id).map(r=>[r.org,r.status,r.count,fmtAttendees(r),fmtAttendeesWithPhone(r, unlocked),changeCountOf(r),r.changeNote||'',r.note])];
   const csv = '\uFEFF' + rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.href = url;
   a.download = curEvent.host + '-' + curEvent.title + (unlocked?'-完整名单.csv':'-统计名单.csv');
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
 }
 
 window.addEventListener('resize', ()=>syncAllSliders(true));
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){
+    const sh = document.getElementById('sheet');
+    if(sh && sh.classList.contains('show')) closeSheet();
+  }
+});
+function openEventFromUrl(){
+  try{
+    const id = new URLSearchParams(location.search).get('event');
+    if(id && db.events.some(e=>e.id===id)) openEventSmart(id);
+  }catch(e){}
+}
 renderAttendees([]);
-refresh();
+refresh().then(openEventFromUrl);
 </script>
 </body>
 </html>
