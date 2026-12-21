@@ -375,6 +375,7 @@
   }
   .evt-row.is-today:active{background:#ffe9bd}
   .evt-row.is-today .evt-row-date{background:#fff;border-color:rgba(217,164,65,.42)}
+  #my-reg-confirm.lock button{display:none}
   .evt-row.is-past{background:#f7f7f9;border-color:rgba(15,23,42,.06)}
   .evt-row.is-past:active{background:#f0f1f4}
   .evt-row.is-past .evt-row-date{background:#f1f2f4;border-color:rgba(15,23,42,.06)}
@@ -396,6 +397,7 @@
   }
   .info-pill{font-size:10.5px;padding:1px 7px;border-radius:999px;background:#eef2f7;color:var(--navy);border:1px solid rgba(15,23,42,.14);font-weight:600}
   .today-pill{font-size:10.5px;padding:1px 7px;border-radius:999px;background:#c7a05d;color:#fff;border:1px solid #b8904d;font-weight:700}
+  .demo-banner{margin:0 4px 10px;padding:9px 12px;border-radius:10px;background:#fff7e6;border:1px solid rgba(199,160,93,.45);color:#8c6318;font-size:12px;line-height:1.5;text-align:center}
   .past-pill{font-size:10.5px;padding:1px 7px;border-radius:999px;background:#e9ebee;color:#8a93a0;border:1px solid #d5d9de;font-weight:600}
   .info-row{display:flex;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
   .info-row:last-child{border-bottom:none}
@@ -1023,6 +1025,7 @@
         <span class="tb-name">活动资料</span><span class="tb-sub">筹备中</span>
       </span>
     </nav>
+    <div id="demo-banner" class="demo-banner hidden">当前为单机演示版：本机的提交与报名仅自己可见，刷新后恢复内置数据；接入云端后自动开启各商协会实时共享。</div>
     <div id="schedule-board"></div>
     <div id="events"><div class="loading">正在载入活动 …</div></div>
     <div id="my-setup-wrap"></div>
@@ -1044,6 +1047,11 @@
     <div id="tab-reg">
       <!-- 本会已报名确认凭证卡 -->
       <div id="my-reg-confirm" class="hidden"></div>
+
+      <!-- 活动已结束锁定卡 -->
+      <div class="card hidden" id="reg-locked-card">
+        <div style="text-align:center;padding:18px 4px;color:var(--muted);font-size:14px;line-height:1.6">活动已结束 · 报名与修改已关闭（仅查看）</div>
+      </div>
 
       <!-- 报名登记 / 修改表单 -->
       <div class="card" id="reg-form-card">
@@ -1757,6 +1765,10 @@ function currentYm(){
   const d = new Date(), p = n => String(n).padStart(2,'0');
   return `${d.getFullYear()}-${p(d.getMonth()+1)}`;
 }
+function eventIsPast(e){
+  const dm = (e && e._dm) || eventDateMeta(e || {});
+  return !!dm.ymd && dm.ymd < todayYmd();
+}
 function selectBoardMonth(ym){
   boardMonth = ym;
   boardDate = '';
@@ -1913,6 +1925,8 @@ function eventRowHtml(e, isConflict, idx){
 }
 
 function renderList(){
+  const banner = document.getElementById('demo-banner');
+  if(banner) banner.classList.toggle('hidden', !!CLOUD);
   const sorted = db.events.map(e => Object.assign({}, e, { _dm: eventDateMeta(e) }))
     .sort((a,b) => (a._dm.ymd || '9999').localeCompare(b._dm.ymd || '9999') || (a._dm.clock||'').localeCompare(b._dm.clock||''));
   const dayMap = {};
@@ -1996,6 +2010,12 @@ function openEvent(id){
   // 如果当前商协会正是本场主办方，默认进入主办方统计视角；否则进入报名参会视角
   syncUrlEvent(curEvent.id);
   switchTab(myOrg && myOrg === curEvent.host ? 'host' : 'reg');
+  // 活动已结束：收起报名表单、展示锁定卡，确认卡仅查看
+  const locked = eventIsPast(curEvent);
+  document.getElementById('reg-form-card').classList.toggle('hidden', locked);
+  document.getElementById('reg-locked-card').classList.toggle('hidden', !locked);
+  const conf = document.getElementById('my-reg-confirm');
+  conf.classList.toggle('lock', locked);
   show('view-detail');
 }
 
@@ -2014,6 +2034,9 @@ function renderHistoryHtml(r){
 
 function renderMyConfirmCard(){
   updateSubmitBtnLabel();
+  const pastLock = !!(curEvent && eventIsPast(curEvent));
+  const confWrap = document.getElementById('my-reg-confirm');
+  if(confWrap) confWrap.classList.toggle('lock', pastLock);
   const wrap = document.getElementById('my-reg-confirm');
   const formCard = document.getElementById('reg-form-card');
   if(!curEvent || !selOrg){
@@ -2129,6 +2152,7 @@ function runOrgAction(action){
 }
 
 async function confirmCancelReg(){
+  if(eventIsPast(curEvent)){ toast('活动已结束，取消参会已关闭'); return; }
   const exist = regsOf(curEvent.id).find(r=>r.org===selOrg);
   if(!exist) return;
   const reason = (document.getElementById('org-cancel-reason')?.value || '').trim();
@@ -2737,6 +2761,7 @@ function stepCount(d){
 }
 
 async function submitReg(){
+  if(eventIsPast(curEvent)){ toast('活动已结束，报名与修改已关闭'); return; }
   if(!selOrg){ toast('请先选择贵商协会'); openSheet('reg'); return; }
   let attendeePairs = [], peopleArr = [];
   if(curStatus === '参加'){
